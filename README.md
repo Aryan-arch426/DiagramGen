@@ -45,6 +45,10 @@ Covers the CSV reader (quoted commas, Windows line endings, `;` and tab separato
 
 Push to GitHub, import the repo in Vercel, add the same environment variables there. `.env.local` is not uploaded.
 
+## How it was made
+
+The author chose the idea and the features, reviewed and gave feedback on every iteration, tested it on real phones and browsers, and deployed it. Most of the code was written with AI assistance from Claude Code (Anthropic), working from the author's direction.
+
 ## Known limits
 
 - Rate limits are in memory, so they reset per server instance. Move them to a shared store if the site gets abused.
