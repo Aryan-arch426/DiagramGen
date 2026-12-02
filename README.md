@@ -2,6 +2,8 @@
 
 **Live demo: https://diagramgen-beta.vercel.app**
 
+Built with Next.js, React, Tailwind, Three.js (react-three-fiber), Motion, Mermaid and DOMPurify. The models come from the free Gemini and Groq APIs.
+
 Describe a flow, a data model or a drawing (like an animal cell) in plain English, or drop in CSV files. Get an editable diagram you can export as SVG or PNG.
 
 - **Flows, sequences, data models:** the model writes Mermaid code, the browser renders it.
@@ -27,7 +29,7 @@ GROQ_API_KEY=...     # https://console.groq.com/keys
 
 With no key the app runs in demo mode: a plain flowchart built from your words, no AI.
 
-Optional: `GEMINI_MODEL` (a comma list, tried in order: default `gemini-flash-lite-latest,gemini-flash-latest`: the lite model is listed first because it answers fast and rarely overloads), `GROQ_MODEL` (vendors retire model names, so they live in env vars) and `DAILY_LIMIT` (site-wide model calls per day, default 400).
+Optional: `GEMINI_MODEL` (a comma list, tried in order: default `gemini-flash-lite-latest,gemini-flash-latest`: the lite model is listed first because it answers fast and rarely overloads), `GROQ_MODEL` (vendors retire model names, so they live in env vars) and `DAILY_LIMIT` (site-wide requests per day, default 400; a hard drawing can use up to 3 model calls because of the automatic fixes).
 
 Order of attempts: each Gemini model, then Groq. Each is tried once, so an overloaded model costs a second or two, not a wait. Groq's free tier allows only 8,000 tokens a minute, so it gets a shorter prompt and works as a last resort.
 
@@ -46,5 +48,5 @@ Push to GitHub, import the repo in Vercel, add the same environment variables th
 ## Known limits
 
 - Rate limits are in memory, so they reset per server instance. Move them to a shared store if the site gets abused.
-- Free-tier models are sometimes overloaded or slow. The app retries once, then falls back to the next provider.
+- Free-tier models are sometimes overloaded or slow. Each model is tried once and the next one takes over, so a hard drawing can take 10 to 20 seconds with its automatic fixes.
 - Drawings are only as good as the model. Keep the showcase for the best work.
