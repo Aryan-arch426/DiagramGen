@@ -1,5 +1,7 @@
 # DiagramGen
 
+**Live demo: https://diagramgen-beta.vercel.app**
+
 Describe a flow, a data model or a drawing (like an animal cell) in plain English, or drop in CSV files. Get an editable diagram you can export as SVG or PNG.
 
 - **Flows, sequences, data models:** the model writes Mermaid code, the browser renders it.
