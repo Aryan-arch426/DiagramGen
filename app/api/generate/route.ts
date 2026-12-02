@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { GALLERY } from "@/lib/gallery";
 
 export const runtime = "nodejs";
-export const maxDuration = 60; // three providers at 18 seconds each must fit; Vercel Hobby allows up to 300
+export const maxDuration = 60; // three providers at 15 seconds each must fit; Vercel Hobby allows up to 300
 
 // The hand-made cell doubles as the quality bar and structure the model should imitate.
 const EXAMPLE = GALLERY[0].code;
@@ -65,7 +65,7 @@ async function post(url: string, headers: Record<string, string>, body: unknown)
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(18_000),
+    signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new HttpError(res.status);
   return res.json();
@@ -78,7 +78,7 @@ function providers(): Provider[] {
   const list: Provider[] = [];
   const g = process.env.GEMINI_API_KEY;
   // Each Gemini model has its own capacity pool: when one is overloaded (503) the next usually answers.
-  const models = (process.env.GEMINI_MODEL ?? "gemini-flash-latest,gemini-flash-lite-latest").split(",").map((m) => m.trim()).filter(Boolean);
+  const models = (process.env.GEMINI_MODEL ?? "gemini-flash-lite-latest,gemini-flash-latest").split(",").map((m) => m.trim()).filter(Boolean);
   for (const model of g ? models : []) {
     list.push({
       name: model,

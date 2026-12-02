@@ -24,7 +24,7 @@ GROQ_API_KEY=...     # https://console.groq.com/keys
 
 With no key the app runs in demo mode: a plain flowchart built from your words, no AI.
 
-Optional: `GEMINI_MODEL` (a comma list, tried in order: default `gemini-flash-latest,gemini-flash-lite-latest`), `GROQ_MODEL` (vendors retire model names, so they live in env vars) and `DAILY_LIMIT` (site-wide model calls per day, default 400).
+Optional: `GEMINI_MODEL` (a comma list, tried in order: default `gemini-flash-lite-latest,gemini-flash-latest`: the lite model is listed first because it answers fast and rarely overloads), `GROQ_MODEL` (vendors retire model names, so they live in env vars) and `DAILY_LIMIT` (site-wide model calls per day, default 400).
 
 Order of attempts: each Gemini model, then Groq. Each is tried once, so an overloaded model costs a second or two, not a wait. Groq's free tier allows only 8,000 tokens a minute, so it gets a shorter prompt and works as a last resort.
 
