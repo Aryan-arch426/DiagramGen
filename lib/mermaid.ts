@@ -41,6 +41,53 @@ export async function renderMermaid(code: string): Promise<string> {
 
 const SVGNS = "http://www.w3.org/2000/svg";
 
+type P = { x: number; y: number };
+type M = { a: number; b: number; c: number; d: number; e: number; f: number };
+// plain matrix arithmetic instead of DOMPoint.matrixTransform: older Safari does not accept SVG matrices there
+const apply = (m: M, x: number, y: number): P => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
+const pt = (el: Element, x: number, y: number): P => {
+  const m = (el as unknown as SVGGraphicsElement).getCTM();
+  return m ? apply(m, x, y) : { x, y };
+};
+
+/** A hidden, laid-out copy of an SVG at 1:1 scale, so measurements come out in viewBox units. */
+function makeProbe(root: Element) {
+  const [, , vw, vh] = (root.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
+  const probe = document.importNode(root, true) as unknown as SVGSVGElement;
+  probe.setAttribute("width", String(vw));
+  probe.setAttribute("height", String(vh));
+  const host = document.createElement("div");
+  host.style.cssText = "position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none";
+  host.appendChild(probe);
+  document.body.appendChild(host);
+  return { probe, vw, vh, remove: () => host.remove() };
+}
+
+type Box = { name: string; x0: number; y0: number; x1: number; y1: number };
+/** A rectangle around a shape in the SVG's own coordinates (groups and rotations included). */
+const box = (el: SVGGraphicsElement, name: string): Box => {
+  const b = el.getBBox();
+  const c = [pt(el, b.x, b.y), pt(el, b.x + b.width, b.y), pt(el, b.x, b.y + b.height), pt(el, b.x + b.width, b.y + b.height)];
+  const xs = c.map((p) => p.x);
+  const ys = c.map((p) => p.y);
+  return { name, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+};
+const area = (b: Box) => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
+const overlap = (a: Box, b: Box) => ({ w: Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), h: Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) });
+
+/** The point on a shape's edge that faces `from`: exact for ellipses and circles, the rectangle's edge for anything else. */
+function edgePoint(el: Element, b: Box, from: P): P {
+  const cx = (b.x0 + b.x1) / 2;
+  const cy = (b.y0 + b.y1) / 2;
+  const rx = (b.x1 - b.x0) / 2;
+  const ry = (b.y1 - b.y0) / 2;
+  if (!(rx > 0 && ry > 0)) return { x: cx, y: cy };
+  const dx = from.x - cx;
+  const dy = from.y - cy;
+  const k = /^(ellipse|circle)$/i.test(el.nodeName) ? Math.hypot(dx / rx, dy / ry) : Math.max(Math.abs(dx) / rx, Math.abs(dy) / ry);
+  return k > 0 ? { x: cx + dx / k, y: cy + dy / k } : { x: cx, y: cy };
+}
+
 /**
  * Draws a line from every <text data-for="x"> label to the shape tagged data-part="x".
  * The model only names things; sizes and positions are measured here, in a hidden copy,
@@ -50,23 +97,8 @@ const SVGNS = "http://www.w3.org/2000/svg";
 function drawLeaders(root: Element) {
   const labelsG = root.querySelector("#dg-labels");
   if (!labelsG || !root.querySelector("text[data-for]")) return;
-  const [, , vw, vh] = (root.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
-  const probe = document.importNode(root, true) as unknown as SVGSVGElement;
-  probe.setAttribute("width", String(vw)); // 1:1 scale, so getCTM maps straight to viewBox units
-  probe.setAttribute("height", String(vh));
-  const host = document.createElement("div");
-  host.style.cssText = "position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none";
-  host.appendChild(probe);
-  document.body.appendChild(host);
+  const { probe, vw, vh, remove } = makeProbe(root);
   try {
-    // plain matrix arithmetic instead of DOMPoint.matrixTransform: older Safari does not accept SVG matrices there
-    type P = { x: number; y: number };
-    type M = { a: number; b: number; c: number; d: number; e: number; f: number };
-    const apply = (m: M, x: number, y: number): P => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
-    const pt = (el: Element, x: number, y: number): P => {
-      const m = (el as unknown as SVGGraphicsElement).getCTM();
-      return m ? apply(m, x, y) : { x, y };
-    };
     const inv = (probe.querySelector("#dg-labels") as unknown as SVGGraphicsElement).getCTM()!.inverse();
     const parts = [...probe.querySelectorAll("[data-part]")];
     const doc = root.ownerDocument;
@@ -80,17 +112,19 @@ function drawLeaders(root: Element) {
       try {
       const part = parts.find((p) => p.getAttribute("data-part") === label.getAttribute("data-for")) as SVGGraphicsElement | undefined;
       if (!part) return; // a label with no matching part just gets no line
-      const a = part.getAttribute("data-anchor")?.split(/[\s,]+/).map(Number);
-      let target: P;
-      if (a && a.length === 2 && a.every(Number.isFinite)) target = pt(part.parentNode as Element, a[0], a[1]);
-      else {
-        const b = part.getBBox();
-        target = pt(part, b.x + b.width / 2, b.y + b.height / 2);
-      }
-      // start from whichever edge midpoint of the label is closest to the part
       const lb = label.getBBox();
       const mx = lb.x + lb.width / 2;
       const my = lb.y + lb.height / 2;
+      const labelCenter = pt(label, mx, my);
+      const pbox = box(part, "");
+      const a = part.getAttribute("data-anchor")?.split(/[\s,]+/).map(Number);
+      let target: P;
+      if (area(pbox) >= 0.08 * vw * vh && (labelCenter.x < pbox.x0 || labelCenter.x > pbox.x1 || labelCenter.y < pbox.y0 || labelCenter.y > pbox.y1)) {
+        // a big container (membrane, cell wall, body outline): end the line on its edge, facing the label, not on a corner the model picked
+        target = edgePoint(part, pbox, labelCenter);
+      } else if (a && a.length === 2 && a.every(Number.isFinite)) target = pt(part.parentNode as Element, a[0], a[1]);
+      else target = { x: (pbox.x0 + pbox.x1) / 2, y: (pbox.y0 + pbox.y1) / 2 };
+      // start from whichever edge midpoint of the label is closest to the part
       const edges = ([[lb.x - 5, my], [lb.x + lb.width + 5, my], [mx, lb.y - 3], [mx, lb.y + lb.height + 3]] as [number, number][])
         .map(([x, y]) => pt(label, x, y));
       const dist = (p: P) => Math.hypot(p.x - target.x, p.y - target.y);
@@ -112,7 +146,69 @@ function drawLeaders(root: Element) {
     });
     labelsG.insertBefore(g, labelsG.firstChild);
   } finally {
-    host.remove();
+    remove();
+  }
+}
+
+/**
+ * Mistakes a person would notice in a drawing: parts on top of each other, parts too small to see,
+ * labels printed over one another, labels with nothing to point at. An empty list means it looks fine.
+ */
+export function layoutProblems(svg: string): string[] {
+  const root = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
+  if (root.nodeName !== "svg" || !root.querySelector("text[data-for]")) return [];
+  const { probe, vw, vh, remove } = makeProbe(root);
+  try {
+    probe.querySelectorAll("[data-leaders]").forEach((n) => n.remove());
+    const labels = [...probe.querySelectorAll<SVGGraphicsElement>("text[data-for]")];
+    const partEls = [...probe.querySelectorAll<SVGGraphicsElement>("[data-part]")];
+    const title = (name: string) => labels.find((l) => l.getAttribute("data-for") === name)?.textContent?.trim() || name;
+    const problems: string[] = [];
+
+    const parts: Box[] = [];
+    for (const name of new Set(labels.map((l) => l.getAttribute("data-for")!))) {
+      const el = partEls.find((p) => p.getAttribute("data-part") === name);
+      if (!el) problems.push(`the label "${title(name)}" has no shape tagged data-part="${name}"`);
+      else parts.push(box(el, name));
+    }
+    for (const b of parts) {
+      const size = Math.max(b.x1 - b.x0, b.y1 - b.y0);
+      if (size < 30) problems.push(`${title(b.name)} is too small to see (${Math.round(size)} units): make it at least 40 units across`);
+      if (b.x0 < -10 || b.y0 < -10 || b.x1 > vw + 10 || b.y1 > vh + 10) problems.push(`${title(b.name)} is outside the canvas`);
+    }
+    for (let i = 0; i < parts.length; i++) {
+      for (let j = i + 1; j < parts.length; j++) {
+        const { w, h } = overlap(parts[i], parts[j]);
+        if (w <= 0 || h <= 0) continue;
+        const small = Math.min(area(parts[i]), area(parts[j]));
+        const big = Math.max(area(parts[i]), area(parts[j]));
+        // a part inside a much bigger one (organ in a body outline) is fine; two similar-sized parts on top of each other is not
+        if ((w * h) / small > 0.5 && big < small * 3) problems.push(`${title(parts[i].name)} and ${title(parts[j].name)} overlap: move them apart`);
+      }
+    }
+    const boxes = labels.map((l, i) => box(l, String(i)));
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const { w, h } = overlap(boxes[i], boxes[j]);
+        if (w > 1 && h > 1) problems.push(`the labels "${labels[i].textContent?.trim()}" and "${labels[j].textContent?.trim()}" overlap: space them out`);
+      }
+    }
+    // labels belong in columns beside the drawing: find the main shape (largest one that is not a full-canvas background)
+    const shapes = [...probe.querySelectorAll<SVGGraphicsElement>("path,rect,circle,ellipse,polygon,polyline")].filter((el) => !el.closest("#dg-labels"));
+    const main = shapes.map((el) => box(el, "")).filter((b) => area(b) < 0.9 * vw * vh).reduce<Box | null>((m, b) => (!m || area(b) > area(m) ? b : m), null);
+    if (main) {
+      const onTop = labels.filter((_, i) => {
+        const { w, h } = overlap(boxes[i], main);
+        return w > 2 && h > 2;
+      });
+      if (onTop.length) {
+        const names = onTop.slice(0, 3).map((l) => l.textContent?.trim()).join(", ");
+        problems.push(`${onTop.length} label(s) sit on top of the drawing (${names}): put every label in the left or right column, outside the drawing, with space between labels`);
+      }
+    }
+    return problems.slice(0, 6);
+  } finally {
+    remove();
   }
 }
 

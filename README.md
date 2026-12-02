@@ -6,6 +6,7 @@ Describe a flow, a data model or a drawing (like an animal cell) in plain Englis
 
 - **Flows, sequences, data models:** the model writes Mermaid code, the browser renders it.
 - **Drawings:** the model writes a labeled SVG. It tags each part, and the page draws the leader lines.
+- **Self-checking drawings:** after the model answers, the page measures the drawing. Parts on top of each other, parts too small to see, labels printed over each other or placed on the picture all trigger an automatic fix request (up to two). Body and organ requests start from a hand-built reference drawing.
 - **CSV mode:** columns are profiled in your browser. Only column names and statistics are sent to the model.
 - **Showcase:** six saved diagrams open instantly with no model call, so the site still looks good when a free quota runs out.
 - **Light and dark mode.**

@@ -10,7 +10,7 @@ import DiagramView from "./DiagramView";
 import { DiagramTypes, Footer, Gallery, HowItWorks } from "./Sections";
 import { GALLERY } from "@/lib/gallery";
 import { profileFile, schemaText, type Table } from "@/lib/csv";
-import { renderDiagram, requestDiagram } from "@/lib/mermaid";
+import { layoutProblems, renderDiagram, requestDiagram } from "@/lib/mermaid";
 import type { SceneMode } from "./Scene";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
@@ -110,10 +110,20 @@ export default function App() {
       if (id !== reqId.current) return;
       let svg = "";
       let repairs = 0;
+      let best: { code: string; svg: string; n: number } | null = null; // the drawing with the fewest layout problems so far
       for (;;) {
-        try { svg = await renderDiagram(code); break; }
-        catch (e) {
-          if (repairs >= 2) throw new Error("The diagram still had a syntax error after 2 automatic fixes. Try rewording your description.");
+        try {
+          svg = await renderDiagram(code);
+          // a drawing that parses can still be bad: overlapping organs, labels on top of each other, parts too tiny to see
+          const issues = code.trimStart().startsWith("<svg") ? layoutProblems(svg) : [];
+          if (!best || issues.length < best.n) best = { code, svg, n: issues.length };
+          if (!issues.length || repairs >= 2) break;
+          throw new Error(`The drawing has layout problems: ${issues.join("; ")}. Redraw the whole SVG and fix every one: give each part its own clear space, enlarge small parts, keep labels from overlapping.`);
+        } catch (e) {
+          if (repairs >= 2) {
+            if (best) break; // later attempts only broke things: keep the best drawing we had
+            throw new Error("The diagram still had a syntax error after 2 automatic fixes. Try rewording your description.");
+          }
           repairs++;
           setAttempt(repairs);
           setStatus("repairing");
@@ -122,6 +132,7 @@ export default function App() {
           code = fixed.code;
         }
       }
+      if (best) ({ code, svg } = best);
       if (id !== reqId.current) return;
       setResult({ code, svg, demo: !!demo, repairs, seconds: Math.round((Date.now() - t0) / 100) / 10, tables: t });
       setStatus("done");

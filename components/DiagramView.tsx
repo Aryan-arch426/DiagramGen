@@ -114,7 +114,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
           {seconds > 0 ? `Drawn in ${seconds}s` : "From the showcase"}
           {repairs > 0 && (
             <span className="ml-2 inline-flex items-center gap-1 text-redline">
-              <Wrench size={14} aria-hidden /> fixed syntax {repairs}x
+              <Wrench size={14} aria-hidden /> auto-fixed {repairs}x
             </span>
           )}
         </span>

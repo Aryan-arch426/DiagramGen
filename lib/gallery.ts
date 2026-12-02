@@ -104,18 +104,36 @@ export const GALLERY: GalleryItem[] = [
   }`,
   },
   {
-    id: "rag",
-    title: "RAG pipeline",
-    note: "Ingest and answer paths",
-    code: `flowchart LR
-  subgraph Ingest
-    D["PDF documents"] --> C["Chunk text"] --> E["Embed chunks"] --> V[("Vector store")]
-  end
-  subgraph Answer
-    Q["User question"] --> QE["Embed question"] --> R["Retrieve top chunks"]
-    R --> L["LLM writes answer"] --> O["Answer with citations"]
-  end
-  V --> R`,
+    id: "body",
+    title: "Human body: major organs",
+    note: "Illustration with organs in position",
+    code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">
+<text x="500" y="30" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#0F1B3D">Human body: major organs</text>
+<path data-part="body" data-anchor="372,178" d="M 477 112 L 477 140 C 432 146 388 154 372 178 L 350 305 C 346 320 372 322 378 306 L 392 218 L 410 300 L 406 455 L 414 590 C 415 602 457 602 458 590 L 489 470 L 511 470 L 542 590 C 543 602 585 602 586 590 L 594 455 L 590 300 L 608 218 L 622 306 C 628 322 654 320 650 305 L 628 178 C 612 154 568 146 523 140 L 523 112 Z" fill="#FDEBDD" stroke="#0F1B3D" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="500" cy="88" r="32" fill="#FDEBDD" stroke="#0F1B3D" stroke-width="4"/>
+<ellipse data-part="brain" cx="500" cy="84" rx="25" ry="20" fill="#F6B8C8" stroke="#0F1B3D" stroke-width="2.5"/>
+<path data-part="trachea" d="M 500 116 L 500 175 M 500 175 L 482 192 M 500 175 L 518 192" fill="none" stroke="#9DB7D5" stroke-width="9" stroke-linecap="round"/>
+<path data-part="lung-1" d="M 470 165 C 438 160 414 184 412 232 C 411 266 430 290 456 290 C 465 290 468 276 468 252 Z" fill="#BFD7EA" stroke="#0F1B3D" stroke-width="2.5"/>
+<path data-part="lung-2" d="M 530 165 C 562 160 586 184 588 232 C 589 266 570 290 544 290 C 535 290 532 276 532 252 Z" fill="#BFD7EA" stroke="#0F1B3D" stroke-width="2.5"/>
+<path data-part="heart" d="M 500 244 C 485 232 468 246 474 266 C 478 280 492 290 500 298 C 510 290 524 280 528 266 C 534 246 516 232 500 244 Z" fill="#F08080" stroke="#0F1B3D" stroke-width="2.5"/>
+<path data-part="liver" d="M 424 312 C 424 298 456 300 494 306 C 512 310 514 326 504 340 C 488 362 452 364 434 350 C 424 342 422 326 424 312 Z" fill="#C98B5E" stroke="#0F1B3D" stroke-width="2.5"/>
+<path data-part="stomach" d="M 524 314 C 548 306 576 318 580 340 C 584 366 552 376 534 362 C 522 354 530 338 524 328 Z" fill="#F2B84B" stroke="#0F1B3D" stroke-width="2.5"/>
+<path data-part="kidney-1" d="M 440 372 C 424 374 420 400 432 414 C 440 422 452 416 452 406 C 446 400 448 394 452 388 C 454 378 448 370 440 372 Z" fill="#B0615B" stroke="#0F1B3D" stroke-width="2.5"/>
+<path data-part="kidney-2" d="M 560 372 C 576 374 580 400 568 414 C 560 422 548 416 548 406 C 554 400 552 394 548 388 C 546 378 552 370 560 372 Z" fill="#B0615B" stroke="#0F1B3D" stroke-width="2.5"/>
+<path data-part="intestines" d="M 468 382 C 520 372 536 394 500 402 C 464 410 464 426 506 430 C 540 434 538 444 480 446" fill="none" stroke="#E7A76B" stroke-width="16" stroke-linecap="round"/>
+<g id="dg-labels" font-family="sans-serif" font-size="15" fill="#0F1B3D">
+<text data-for="brain" x="300" y="84" text-anchor="end">Brain</text>
+<text data-for="trachea" x="300" y="148" text-anchor="end">Trachea</text>
+<text data-for="lung-1" x="300" y="215" text-anchor="end">Lung</text>
+<text data-for="liver" x="300" y="335" text-anchor="end">Liver</text>
+<text data-for="kidney-1" x="300" y="405" text-anchor="end">Kidney</text>
+<text data-for="lung-2" x="700" y="205">Lung</text>
+<text data-for="heart" x="700" y="268">Heart</text>
+<text data-for="stomach" x="700" y="338">Stomach</text>
+<text data-for="kidney-2" x="700" y="405">Kidney</text>
+<text data-for="intestines" x="700" y="450">Intestines</text>
+</g>
+</svg>`,
   },
   {
     id: "ticket",
