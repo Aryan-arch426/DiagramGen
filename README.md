@@ -1,0 +1,47 @@
+# DiagramGen
+
+Describe a flow, a data model or a drawing (like an animal cell) in plain English, or drop in CSV files. Get an editable diagram you can export as SVG or PNG.
+
+- **Flows, sequences, data models:** the model writes Mermaid code, the browser renders it.
+- **Drawings:** the model writes a labeled SVG. It tags each part, and the page draws the leader lines.
+- **CSV mode:** columns are profiled in your browser. Only column names and statistics are sent to the model.
+- **Showcase:** six saved diagrams open instantly with no model call, so the site still looks good when a free quota runs out.
+- **Light and dark mode.**
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+Create `.env.local` with at least one free key. Gemini is tried first, then Groq:
+
+```
+GEMINI_API_KEY=...   # https://aistudio.google.com/apikey
+GROQ_API_KEY=...     # https://console.groq.com/keys
+```
+
+With no key the app runs in demo mode: a plain flowchart built from your words, no AI.
+
+Optional: `GEMINI_MODEL` (a comma list, tried in order: default `gemini-flash-latest,gemini-flash-lite-latest`), `GROQ_MODEL` (vendors retire model names, so they live in env vars) and `DAILY_LIMIT` (site-wide model calls per day, default 400).
+
+Order of attempts: each Gemini model, then Groq. Each is tried once, so an overloaded model costs a second or two, not a wait. Groq's free tier allows only 8,000 tokens a minute, so it gets a shorter prompt and works as a last resort.
+
+## Test
+
+```
+npm test
+```
+
+Covers the CSV reader (quoted commas, Windows line endings, `;` and tab separators, no row values in the schema sent to the model).
+
+## Deploy
+
+Push to GitHub, import the repo in Vercel, add the same environment variables there. `.env.local` is not uploaded.
+
+## Known limits
+
+- Rate limits are in memory, so they reset per server instance. Move them to a shared store if the site gets abused.
+- Free-tier models are sometimes overloaded or slow. The app retries once, then falls back to the next provider.
+- Drawings are only as good as the model. Keep the showcase for the best work.
