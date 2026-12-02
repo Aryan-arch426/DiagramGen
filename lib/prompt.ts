@@ -3,9 +3,16 @@ import { GALLERY } from "./gallery.ts";
 // The hand-made cell doubles as the quality bar and structure the model should imitate.
 export const EXAMPLE = GALLERY[0].code;
 
-// Anatomy requests get the hand-built body as their quality bar: it shows organs in position, each with its own space.
-const BODY = GALLERY.find((g) => g.id === "body")!.code;
-export const pickExample = (request: string) => (/\b(body|organs?|anatom\w*|torso|human)\b/i.test(request) ? BODY : EXAMPLE);
+// Each request starts from the closest hand-built drawing: it shows parts in position, each with its own space.
+const byId = (id: string) => GALLERY.find((g) => g.id === id)!.code;
+export const pickExample = (request: string) => {
+  const r = request.toLowerCase();
+  if (/\b(heart|cardiac)\b/.test(r)) return byId("heart");
+  if (/\beyes?\b/.test(r)) return byId("eye");
+  if (/\bplant\b/.test(r) && /\bcells?\b/.test(r)) return byId("plant");
+  if (/\b(body|organs?|anatom\w*|torso|human)\b/.test(r)) return byId("body");
+  return EXAMPLE;
+};
 
 // Groq's free tier allows 8,000 tokens a minute, so it gets this short example instead of the full cell.
 export const MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">
@@ -25,7 +32,7 @@ A) Mermaid, for structure and relationships: flows, pipelines, sequences, data m
 Pick the type: flowchart (default), sequenceDiagram, erDiagram, stateDiagram-v2, classDiagram, gantt, mindmap, timeline.
 B) One standalone <svg>, for a drawing of a thing: a cell, an organ, a body, a circuit, the solar system, a water cycle, a machine, a plant, a floor plan.
 SVG rules: root <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">; no scripts, external images, fonts or foreignObject; font-family sans-serif; outline #0F1B3D with soft pastel fills; a title centered at y=30, and nothing else drawn above y=55.
-Plan the layout before you draw. Decide each part's center and size first. The main subject must be LARGE: at least 75% of the canvas height, centered, with label text in a column on the left and a column on the right. Every part must be big enough to see (at least 40 units across) and must have its own space: parts never overlap each other unless one sits inside another (organelles inside a cell, organs inside a body outline). Leave clear gaps between neighbours. Draw each part as a recognizable shape: use curved <path> elements for anything that is not round (a stomach, a kidney, a lung), not generic circles and ellipses. Keep the subject accurate and in its real relative positions.
+Plan the layout before you draw. Decide each part's center and size first. The main subject must be LARGE: at least 75% of the canvas height, centered. Label positions do not matter: the page places every label itself in tidy columns, so just give each label any x and y. Every part must be big enough to see (at least 40 units across) and must have its own space: parts never overlap each other unless one sits inside another (organelles inside a cell, organs inside a body outline). Leave clear gaps between neighbours. Draw each part as a recognizable shape: use curved <path> elements for anything that is not round (a stomach, a kidney, a lung), not generic circles and ellipses. Keep the subject accurate and in its real relative positions.
 Label every important part like this: give the drawn shape (or a <g> around it) data-part="short-name", and write its label as <text data-for="short-name">. Never draw leader lines yourself: the page measures the shapes and draws a line from each label to its part. Two similar parts need two names (mito-1, mito-2) and two labels. For a big containing shape (outline, membrane, background) also add data-anchor="x,y": a point on that shape's own edge, in the shape's coordinates. Put ALL label <text> elements together inside a single <g id="dg-labels"> (the title and the drawn shapes stay outside it) so the user can hide the labels. Use distinct soft colors per part type. Under 80 elements, because a longer reply gets cut off; no <style> tags and no class attributes, use presentation attributes only. Start with <svg and end with </svg>.
 Mermaid rules:
 - 6 to 18 nodes, short labels.

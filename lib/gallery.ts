@@ -136,6 +136,85 @@ export const GALLERY: GalleryItem[] = [
 </svg>`,
   },
   {
+    id: "heart",
+    title: "Human heart",
+    note: "Chambers and vessels, colored by blood type",
+    code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">
+<text x="500" y="30" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#0F1B3D">Human heart</text>
+<path d="M 500 160 C 420 100 310 140 318 262 C 324 352 404 440 500 540 C 596 440 676 352 682 262 C 690 140 580 100 500 160 Z" fill="#FBD9D9" stroke="#0F1B3D" stroke-width="4"/>
+<path data-part="right-atrium" d="M 336 250 C 336 205 380 186 428 204 L 452 300 C 414 330 340 322 336 250 Z" fill="#9EB8F0" stroke="#0F1B3D" stroke-width="3"/>
+<path data-part="left-atrium" d="M 572 206 C 620 188 668 210 664 258 C 660 310 604 332 552 300 Z" fill="#F28B82" stroke="#0F1B3D" stroke-width="3"/>
+<path data-part="right-ventricle" d="M 348 336 C 400 352 452 336 468 344 L 480 476 C 436 466 366 410 348 336 Z" fill="#9EB8F0" stroke="#0F1B3D" stroke-width="3"/>
+<path data-part="left-ventricle" d="M 492 344 C 540 334 628 342 668 336 C 664 404 596 480 500 528 C 494 460 492 400 492 344 Z" fill="#F28B82" stroke="#0F1B3D" stroke-width="3"/>
+<path data-part="aorta" d="M 530 200 C 530 112 640 104 648 176 L 648 214" fill="none" stroke="#E5484D" stroke-width="34"/>
+<path data-part="pulmonary-artery" d="M 470 204 C 452 130 408 118 384 156" fill="none" stroke="#5B8DEF" stroke-width="28"/>
+<path data-part="vena-cava" d="M 372 196 L 372 96" fill="none" stroke="#5B8DEF" stroke-width="26"/>
+<g id="dg-labels" font-family="sans-serif" font-size="16" fill="#0F1B3D">
+<text data-for="vena-cava" x="300" y="100" text-anchor="end">Superior vena cava</text>
+<text data-for="pulmonary-artery" x="300" y="150" text-anchor="end">Pulmonary artery</text>
+<text data-for="right-atrium" x="300" y="260" text-anchor="end">Right atrium</text>
+<text data-for="right-ventricle" x="300" y="400" text-anchor="end">Right ventricle</text>
+<text data-for="aorta" x="720" y="130">Aorta</text>
+<text data-for="left-atrium" x="720" y="260">Left atrium</text>
+<text data-for="left-ventricle" x="720" y="420">Left ventricle</text>
+</g>
+</svg>`,
+  },
+  {
+    id: "plant",
+    title: "Plant cell",
+    note: "Wall, vacuole and chloroplasts",
+    code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">
+<text x="500" y="30" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#0F1B3D">Plant cell</text>
+<rect data-part="cell-wall" x="250" y="100" width="500" height="430" rx="36" fill="#E4F2D9" stroke="#3C7A3A" stroke-width="8"/>
+<rect data-part="membrane" x="268" y="118" width="464" height="394" rx="28" fill="#F3FAEC" stroke="#7DB36B" stroke-width="3"/>
+<rect data-part="vacuole" x="380" y="190" width="240" height="250" rx="60" fill="#CFE8F7" stroke="#5B9BD5" stroke-width="3"/>
+<circle data-part="nucleus" cx="330" cy="250" r="42" fill="#DDE6FF" stroke="#0F1B3D" stroke-width="3"/>
+<circle data-part="nucleolus" cx="322" cy="244" r="14" fill="#9FB5FF" stroke="#0F1B3D" stroke-width="2"/>
+<g data-part="chloroplast-1"><ellipse cx="320" cy="400" rx="38" ry="22" fill="#7BC47F" stroke="#0F1B3D" stroke-width="2.5"/><ellipse cx="320" cy="400" rx="24" ry="10" fill="#4FA05A"/></g>
+<g data-part="chloroplast-2"><ellipse cx="680" cy="230" rx="38" ry="22" fill="#7BC47F" stroke="#0F1B3D" stroke-width="2.5"/><ellipse cx="680" cy="230" rx="24" ry="10" fill="#4FA05A"/></g>
+<g><ellipse cx="690" cy="400" rx="38" ry="22" fill="#7BC47F" stroke="#0F1B3D" stroke-width="2.5"/><ellipse cx="690" cy="400" rx="24" ry="10" fill="#4FA05A"/></g>
+<g data-part="mitochondrion" transform="translate(325 335) rotate(-12)"><ellipse rx="34" ry="18" fill="#FFD9A8" stroke="#0F1B3D" stroke-width="2.5"/><path d="M -22 0 q 6 -10 11 0 t 11 0 t 11 0" fill="none" stroke="#E08A3C" stroke-width="2"/></g>
+<g data-part="golgi" fill="none" stroke="#F2B84B" stroke-width="6" stroke-linecap="round"><path d="M 440 150 q 60 -18 120 0"/><path d="M 446 162 q 54 -16 108 0"/><path d="M 452 174 q 48 -14 96 0"/></g>
+<g id="dg-labels" font-family="sans-serif" font-size="16" fill="#0F1B3D">
+<text data-for="cell-wall" x="200" y="110" text-anchor="end">Cell wall</text>
+<text data-for="membrane" x="200" y="160" text-anchor="end">Cell membrane</text>
+<text data-for="nucleus" x="200" y="250" text-anchor="end">Nucleus</text>
+<text data-for="nucleolus" x="200" y="290" text-anchor="end">Nucleolus</text>
+<text data-for="mitochondrion" x="200" y="340" text-anchor="end">Mitochondrion</text>
+<text data-for="chloroplast-1" x="200" y="410" text-anchor="end">Chloroplast</text>
+<text data-for="golgi" x="800" y="160">Golgi apparatus</text>
+<text data-for="chloroplast-2" x="800" y="235">Chloroplast</text>
+<text data-for="vacuole" x="800" y="320">Large central vacuole</text>
+</g>
+</svg>`,
+  },
+  {
+    id: "eye",
+    title: "Human eye",
+    note: "Cross-section from the side",
+    code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">
+<text x="500" y="30" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#0F1B3D">Human eye</text>
+<circle data-part="sclera" cx="500" cy="330" r="175" fill="#FBEFE3" stroke="#0F1B3D" stroke-width="5"/>
+<circle data-part="vitreous" cx="505" cy="330" r="140" fill="#E6F4FA" stroke="#9BC8DD" stroke-width="2"/>
+<path data-part="retina" d="M 603 207 A 160 160 0 0 1 603 453" fill="none" stroke="#E8A0A0" stroke-width="14"/>
+<ellipse data-part="lens" cx="355" cy="330" rx="24" ry="50" fill="#D6EAF8" stroke="#0F1B3D" stroke-width="3"/>
+<rect data-part="iris" x="328" y="232" width="20" height="52" rx="8" fill="#6BA5D8" stroke="#0F1B3D" stroke-width="2.5"/>
+<rect x="328" y="376" width="20" height="52" rx="8" fill="#6BA5D8" stroke="#0F1B3D" stroke-width="2.5"/>
+<path data-part="cornea" d="M 318 235 C 250 268 250 392 318 425" fill="none" stroke="#A9D6E5" stroke-width="12"/>
+<path data-part="optic-nerve" d="M 672 345 L 790 345" fill="none" stroke="#F2D17A" stroke-width="34"/>
+<g id="dg-labels" font-family="sans-serif" font-size="16" fill="#0F1B3D">
+<text data-for="cornea" x="200" y="330" text-anchor="end">Cornea</text>
+<text data-for="iris" x="200" y="250" text-anchor="end">Iris</text>
+<text data-for="lens" x="200" y="400" text-anchor="end">Lens</text>
+<text data-for="sclera" x="800" y="160">Sclera</text>
+<text data-for="vitreous" x="800" y="250">Vitreous humor</text>
+<text data-for="retina" x="800" y="420">Retina</text>
+<text data-for="optic-nerve" x="800" y="340">Optic nerve</text>
+</g>
+</svg>`,
+  },
+  {
     id: "ticket",
     title: "Support ticket states",
     note: "State machine",
