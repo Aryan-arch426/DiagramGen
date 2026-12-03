@@ -387,3 +387,13 @@ DiagramGen was built through a close collaboration between **Nikhil Chandwani** 
 [Live Demo](https://diagramgen-beta.vercel.app) · [Source Code](https://github.com/iamnikhil-adev/diagramgen) · [Issues](https://github.com/iamnikhil-adev/diagramgen/issues)
 
 </div>
+
+---
+
+## ✧ License
+
+DiagramGen is licensed under the **ISC License**. You are free to use, copy, modify, and distribute the software, subject to the conditions in the license.
+
+See the [LICENSE](LICENSE) file for the full license text.
+
+Copyright © 2026 Nikhil Chandwani and Aryan Bundela.
