@@ -20,7 +20,7 @@
     "data-visualization",
     "flowchart"
   ],
-  "author": "Nikhil Chandwani and Aryan Bundela",
+  "author": "Aryan Bundela and Nikhil Chandwani",
   "license": "ISC",
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -45,10 +45,10 @@
   },
   "contributors": [
     {
-      "name": "Nikhil Chandwani"
+      "name": "Aryan Bundela"
     },
     {
-      "name": "Aryan Bundela"
+      "name": "Nikhil Chandwani"
     }
   ]
 }
