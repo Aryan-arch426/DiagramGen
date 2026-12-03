@@ -112,7 +112,8 @@ Watch a walkthrough recorded from the **real deployed DiagramGen website**. It s
 
 <div align="center">
 
-[![Watch the DiagramGen demo](docs/assets/workflow.svg)](https://d2ol7oe51mr4n9.cloudfront.net/user_3MsWctSpUUw07KXKOpp5w11PBvZ/1d8eab4a-5d4b-4e5a-9eeb-866f24aee1fa.mp4)
+<!-- DiagramGen demo video -->
+https://github.com/user-attachments/assets/69072b80-67bc-4091-9290-12c0de6280e2
 
 [**Open the full demo video →**](https://d2ol7oe51mr4n9.cloudfront.net/user_3MsWctSpUUw07KXKOpp5w11PBvZ/1d8eab4a-5d4b-4e5a-9eeb-866f24aee1fa.mp4)
 
