@@ -364,14 +364,14 @@ DiagramGen accelerates the first draft; it does not replace subject-matter revie
 
 ## ✧ Authors
 
-DiagramGen is a collaborative project by **Nikhil Chandwani** and **Aryan Bundela**.
+DiagramGen is a collaborative project by **Aryan Bundela** and **Nikhil Chandwani**.
 
-DiagramGen was built through a close collaboration between **Nikhil Chandwani** and **Aryan Bundela**. Both contributors worked across the product and shared responsibility for bringing the application together. The areas below describe each person's primary focus—not exclusive ownership of those parts.
+DiagramGen was built through a close collaboration between **Aryan Bundela** and **Nikhil Chandwani**. Both contributors worked across the product and shared responsibility for bringing the application together. The areas below describe each person's primary focus—not exclusive ownership of those parts.
 
 | Contributor | Primary areas of contribution |
 |---|---|
-| **Nikhil Chandwani** | AI generation architecture and provider integration (Gemini/Groq); API request validation, provider fallback and operational safeguards; CSV schema profiling and data-to-diagram flow; Mermaid/SVG rendering, validation, sanitization and repair pipeline; export and integration work. |
 | **Aryan Bundela** | Product experience and interface design; interactive diagram workspace and canvas experience; landing-page visuals, motion and 3D presentation; built-in diagram gallery and example experience; usability refinement, visual consistency and product testing. |
+| **Nikhil Chandwani** | AI generation architecture and provider integration (Gemini/Groq); API request validation, provider fallback and operational safeguards; CSV schema profiling and data-to-diagram flow; Mermaid/SVG rendering, validation, sanitization and repair pipeline; export and integration work. |
 
 **Shared work:** product direction, feature planning, architecture decisions, integration, debugging, testing and final polish. Contributions were made collaboratively and were approximately equal overall.
 
@@ -391,4 +391,4 @@ DiagramGen is licensed under the **ISC License**. You are free to use, copy, mod
 
 See the [LICENSE](LICENSE) file for the full license text.
 
-Copyright © 2026 Nikhil Chandwani and Aryan Bundela.
+Copyright © 2026 Aryan Bundela and Nikhil Chandwani.
