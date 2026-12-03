@@ -1,0 +1,380 @@
+<div align="center">
+
+<img src="app/icon.svg" width="76" height="76" alt="DiagramGen logo" />
+
+# DiagramGen
+
+### From plain English to diagrams worth sharing.
+
+**Describe an idea. Upload a CSV. Get an editable visual.**
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20DiagramGen-4263eb?style=for-the-badge&logo=vercel&logoColor=white)](https://diagramgen-beta.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=nextdotjs)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+[![Mermaid](https://img.shields.io/badge/Diagrams-Mermaid%20%2B%20SVG-ff3670?style=flat-square)](https://mermaid.js.org/)
+
+[**Try the live app →**](https://diagramgen-beta.vercel.app) · [Report a bug](https://github.com/iamnikhil-adev/diagramgen/issues) · [Request a feature](https://github.com/iamnikhil-adev/diagramgen/issues)
+
+</div>
+
+---
+
+## ✦ The idea
+
+Turning a rough idea into a clear diagram shouldn't mean wrestling with syntax, dragging boxes around, or learning another diagramming language.
+
+**DiagramGen** is an AI-assisted diagramming workspace that turns natural-language descriptions and CSV datasets into editable diagrams. It chooses between Mermaid for structured relationships and custom SVG for visual illustrations, then renders the result in an interactive editor.
+
+Whether you're mapping an ML pipeline, explaining an OAuth flow, modelling a relational database, or illustrating a biological cell, start with the idea—not the drawing tool.
+
+## At a glance
+
+<table>
+<tr>
+<td align="center" width="25%"><h2>6</h2><sub>diagram families showcased</sub></td>
+<td align="center" width="25%"><h2>5</h2><sub>CSV files per upload</sub></td>
+<td align="center" width="25%"><h2>2</h2><sub>automatic repair attempts</sub></td>
+<td align="center" width="25%"><h2>3×</h2><sub>maximum zoom level</sub></td>
+</tr>
+<tr>
+<td align="center"><h2>500</h2><sub>rows profiled per CSV</sub></td>
+<td align="center"><h2>1 MB</h2><sub>read limit per CSV file</sub></td>
+<td align="center"><h2>1,500</h2><sub>characters per prompt</sub></td>
+<td align="center"><h2>2</h2><sub>export formats: SVG + PNG</sub></td>
+</tr>
+</table>
+
+<sub>These are implementation limits and supported capabilities—not claims about user counts, benchmark scores, or production traffic.</sub>
+
+## ✧ See how it works
+
+<div align="center">
+  <img src="docs/assets/workflow.svg" alt="DiagramGen workflow: describe, draft, validate and explore" width="100%" />
+  <p><em>From a prompt or dataset to an editable diagram—with a validation and repair loop in between.</em></p>
+</div>
+
+### 1. Describe
+Write what you want in everyday language. Use a suggested prompt or describe a completely different diagram.
+
+### 2. Draft
+The generation layer selects a suitable output format:
+- **Mermaid** for flowcharts, sequences, ER diagrams, state machines, timelines, class diagrams and mind maps.
+- **Standalone SVG** for labelled illustrations such as cells, organs, circuits, plants and other physical systems.
+
+### 3. Validate
+The browser parses and renders the generated source. SVG output is sanitized before it is displayed. If rendering or supported layout checks fail, the error is sent back to the model for up to **2 automatic repair attempts**.
+
+### 4. Explore
+Pan around, zoom in, switch labels on or off (for supported illustrations), edit the source, redraw, and export.
+
+## ✧ Diagram gallery
+
+The app includes a built-in showcase of ready-to-open examples. These examples are stored in the project, so opening them does not require a model request.
+
+| Diagram family | Example use case | Rendering format |
+|---|---|---|
+| **Flowchart** | ML pipelines, onboarding, decision trees | Mermaid |
+| **Sequence diagram** | OAuth login, API interactions | Mermaid |
+| **ER / data model** | Customers, orders, products and keys | Mermaid |
+| **State machine** | Ticket lifecycle, order states | Mermaid |
+| **Illustration** | Animal cell, human eye, plant cell | Custom SVG |
+| **Mind map** | Data analyst skills, concept maps | Mermaid |
+
+The generation prompt also supports additional Mermaid forms such as class diagrams, Gantt charts and timelines.
+
+## ✧ CSV → data model
+
+DiagramGen can profile CSV files in the browser and use their structure to generate an ER-style data model.
+
+**Current CSV handling limits**
+- Upload up to **5 CSV files** in one request.
+- Read up to **1 MB per file**.
+- Profile up to the first **500 rows**.
+- Infer basic column types: integer, number, boolean, date, text or empty.
+- Calculate missing-value percentages and unique-value counts.
+- Send table names, column names and aggregate statistics to the model—not raw row values.
+
+The data profile view shows the sampled row count, column type, missing percentage and unique count for each column.
+
+> **Privacy note:** CSV parsing and profiling happen in the browser. The implementation sends schema/profile information to the generation API, not the CSV row contents. Do not upload sensitive files unless you have reviewed your own deployment, provider configuration and applicable privacy requirements.
+
+## ✧ Product visuals
+
+<div align="center">
+  <img src="docs/assets/architecture.svg" alt="DiagramGen architecture: browser UI, API orchestration, model providers and rendering" width="100%" />
+  <p><em>High-level architecture based on the current source code.</em></p>
+</div>
+
+### Screenshots & screen recording
+
+The repository currently does not contain verified captures of the deployed interface or a screen-recording file. Rather than passing off mockups as product screenshots, the visuals above are source-derived architecture and workflow diagrams.
+
+The live product is available here:
+
+**[Open DiagramGen →](https://diagramgen-beta.vercel.app)**
+
+To make this section even stronger, add real captures from the running app:
+
+| Asset | Suggested path | What to capture |
+|---|---|---|
+| Landing page | `docs/assets/screenshots/01-home.png` | Hero, prompt box and visual design |
+| Generated diagram | `docs/assets/screenshots/02-generated-diagram.png` | A prompt and its rendered output |
+| CSV workflow | `docs/assets/screenshots/03-csv-profile.png` | Uploaded tables and generated data model |
+| Editor & export | `docs/assets/screenshots/04-editor-export.png` | Source editor, pan/zoom and export controls |
+| Demo recording | `docs/assets/diagramgen-demo.mp4` | A short end-to-end walkthrough |
+
+Once those files exist, they can be embedded here as real screenshots and a playable video. No screenshot or video is claimed to be included until an actual capture is committed.
+
+## ✧ Feature set
+
+| Capability | What it does |
+|---|---|
+| Natural-language generation | Turns a prompt of up to 1,500 characters into a diagram request |
+| Multiple diagram types | Supports Mermaid diagram families and custom SVG illustrations |
+| CSV profiling | Profiles up to 5 files, 1 MB each, sampling up to 500 rows |
+| Smart format selection | Uses Mermaid for relationships and SVG for visual subjects |
+| Automatic repair | Sends syntax/layout errors back to the model for up to 2 fixes |
+| SVG sanitization | Sanitizes model-generated SVG and blocks unsafe/unsupported elements |
+| Layout checks | Checks custom SVG drawings for undersized parts, clipping, overlapping shapes and labels |
+| Interactive canvas | Drag to pan, zoom with controls or Ctrl/Cmd + scroll; touch pinch is supported |
+| Source editor | Inspect, copy, edit and redraw Mermaid or SVG source |
+| Label controls | Toggle generated illustration labels where supported |
+| Export | Download the current diagram as SVG or PNG |
+| Dark mode | Switch between light and dark interface themes; the choice is stored locally |
+| Showcase gallery | Open built-in examples without spending a model request |
+| Reduced-motion support | Respects the operating system's reduced-motion preference |
+
+## ✧ Architecture
+
+At a high level, the application follows this flow:
+
+```mermaid
+flowchart LR
+    A["Prompt or CSV"] --> B["Next.js browser UI"]
+    B --> C["POST /api/generate"]
+    C --> D{"Provider configured?"}
+    D -->|Yes| E["Gemini model chain"]
+    E -->|Unavailable| F["Groq fallback"]
+    D -->|No| G["Local demo flowchart"]
+    E --> H["Mermaid or SVG source"]
+    F --> H
+    G --> I["Browser renderer"]
+    H --> I
+    I --> J["Parse + sanitize + validate"]
+    J -->|Needs repair| K["Up to 2 repair attempts"]
+    K --> I
+    J -->|Valid| L["Interactive diagram"]
+    L --> M["Edit / SVG / PNG"]
+```
+
+### Request and rendering details
+
+1. The browser sends a prompt and, when applicable, a compact CSV schema profile to the Next.js route.
+2. The API validates input and applies per-IP and daily request guards.
+3. Configured Gemini models are attempted in order. Groq is used as a fallback when configured.
+4. The model returns Mermaid source or a standalone SVG.
+5. The browser renders Mermaid or sanitizes and parses SVG. Custom SVG drawings also go through layout checks and label/layout polish.
+6. If supported checks fail, the API is called again with the previous source and error context—up to two repairs.
+7. The final result is available in the interactive canvas and source editor.
+
+### Provider behaviour
+
+- **Gemini:** configured with `GEMINI_API_KEY`; the default model chain is `gemini-flash-lite-latest,gemini-flash-latest`.
+- **Groq:** configured with `GROQ_API_KEY`; the default model is `openai/gpt-oss-120b`.
+- Provider model names can be overridden through environment variables.
+- Each provider HTTP request has a **15-second timeout**.
+- If no provider key is configured, the API returns a simple deterministic flowchart demo. This fallback is not AI generation.
+
+## ✧ Tech stack
+
+| Layer | Technologies |
+|---|---|
+| Framework | Next.js 16, React 19 |
+| Language | TypeScript |
+| Styling | Tailwind CSS 4 |
+| Diagram syntax | Mermaid 12 |
+| Custom illustrations | SVG |
+| Animation & interaction | Motion, Lenis |
+| Canvas / 3D scene | Three.js, React Three Fiber, Drei |
+| SVG safety | DOMPurify |
+| Icons | Lucide React |
+| Testing | Node.js test runner |
+
+## ✧ Getting started
+
+### Prerequisites
+- Node.js (use a current LTS release)
+- npm
+- A Gemini or Groq API key for AI-powered generation (optional for demo mode)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/iamnikhil-adev/diagramgen.git
+cd diagramgen
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+Add at least one provider key:
+
+```env
+# Recommended: Gemini
+GEMINI_API_KEY=your_gemini_api_key
+
+# Optional fallback
+GROQ_API_KEY=your_groq_api_key
+```
+
+Optional configuration:
+
+```env
+# Comma-separated Gemini models, tried in order
+GEMINI_MODEL=gemini-flash-lite-latest,gemini-flash-latest
+
+# Groq model override
+GROQ_MODEL=openai/gpt-oss-120b
+
+# Per-server-instance daily model-call cap (default: 400)
+DAILY_LIMIT=400
+```
+
+Get keys from [Google AI Studio](https://aistudio.google.com/apikey) or [Groq Console](https://console.groq.com/keys).
+
+**No API key?** The app can still run in demo mode. It builds a basic flowchart from the prompt, but AI generation and model-assisted repairs are unavailable.
+
+### 4. Run locally
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### 5. Build for production
+
+```bash
+npm run build
+npm run start
+```
+
+## ✧ Available scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Start the Next.js production server |
+| `npm test` | Run the CSV parser tests |
+
+## ✧ Configuration & operational limits
+
+The following values are enforced by the current implementation. Serverless deployments may have per-instance behaviour, so they should not be interpreted as global quotas across all instances.
+
+| Setting / limit | Current behaviour |
+|---|---|
+| Prompt length | 1–1,500 characters |
+| CSV uploads | Up to 5 files per selection |
+| CSV file read | First 1 MB of each file |
+| CSV profiling | Up to 500 rows |
+| Schema payload | Up to 6,000 characters |
+| Previous generated source | Up to 14,000 characters |
+| Error context | Up to 800 characters |
+| Per-IP guard | Blocks after more than 10 requests in a rolling 10-minute window (per server instance) |
+| Daily model-call cap | 400 by default, configurable with `DAILY_LIMIT` (per server instance) |
+| Provider timeout | 15 seconds per HTTP request |
+| Automatic repair | Up to 2 attempts |
+| Canvas zoom | 0.4× to 3× |
+
+The in-memory rate and daily counters are intentionally lightweight. For a high-traffic production deployment, replace them with shared persistent rate-limit/quota storage so limits are consistent across serverless instances.
+
+## ✧ Project structure
+
+```text
+diagramgen/
+├── app/
+│   ├── api/generate/route.ts   # Provider orchestration and generation API
+│   ├── globals.css             # Design tokens, themes and motion styles
+│   ├── icon.svg                # App icon
+│   ├── layout.tsx              # Root layout and metadata
+│   └── page.tsx                # App entry point
+├── components/
+│   ├── App.tsx                 # Main app state and generation workflow
+│   ├── DiagramView.tsx         # Canvas, source editor and export controls
+│   ├── Loader.tsx              # Generation / repair states
+│   ├── Scene.tsx               # Animated visual scene
+│   └── Sections.tsx            # Landing page, diagram types and gallery
+├── docs/
+│   └── assets/
+│       ├── architecture.svg    # Source-derived architecture visual
+│       └── workflow.svg        # Generation workflow visual
+├── lib/
+│   ├── csv.ts                  # CSV parsing and browser-side profiling
+│   ├── csv.test.ts             # CSV parser tests
+│   ├── export.ts               # SVG and PNG export
+│   ├── gallery.ts              # Built-in showcase diagrams
+│   ├── mermaid.ts              # Rendering, SVG sanitization and validation
+│   └── prompt.ts               # Model instructions and output selection
+├── .env.example
+├── package.json
+└── tsconfig.json
+```
+
+## ✧ Security & privacy notes
+
+- Never commit `.env.local`, API keys, or provider credentials.
+- Model-generated SVG is sanitized before insertion into the page.
+- SVG scripts, external images, inline styles and `foreignObject` are excluded by the current sanitizer configuration.
+- CSV row values are profiled locally; only schema and aggregate profile information are sent for data-model generation.
+- The API validates request content type and input lengths and applies basic in-memory request limits.
+- Generated diagrams can still be factually or structurally wrong. Review important outputs before using them in production documentation or decisions.
+
+## ✧ Roadmap ideas
+
+These are potential next steps, not features currently claimed as implemented:
+
+- [ ] Add real product screenshots and a short end-to-end demo recording.
+- [ ] Add downloadable example datasets and generated diagram fixtures.
+- [ ] Add persistent, shared rate limiting and quota tracking.
+- [ ] Add export options for PDF and editable diagram formats.
+- [ ] Add diagram version history and shareable links.
+- [ ] Add automated end-to-end tests for generation, repair and export flows.
+- [ ] Add accessibility checks for generated diagram labels and keyboard navigation.
+
+## ✧ Contributing
+
+Issues and pull requests are welcome.
+
+1. Fork the repository.
+2. Create a focused branch: `git checkout -b feat/your-feature`.
+3. Make and test your changes.
+4. Open a pull request with a clear description and screenshots for UI changes.
+
+For bugs or feature ideas, [open an issue](https://github.com/iamnikhil-adev/diagramgen/issues).
+
+## ✧ A note on generated diagrams
+
+DiagramGen accelerates the first draft; it does not replace subject-matter review. AI-generated diagrams may omit relationships, mislabel components, or contain incorrect details. Validate important diagrams before sharing or relying on them.
+
+---
+
+<div align="center">
+
+**Made to turn thoughts into structure.**
+
+[Live Demo](https://diagramgen-beta.vercel.app) · [Source Code](https://github.com/iamnikhil-adev/diagramgen) · [Issues](https://github.com/iamnikhil-adev/diagramgen/issues)
+
+</div>
