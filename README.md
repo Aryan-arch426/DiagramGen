@@ -383,6 +383,33 @@ DiagramGen was built through a close collaboration between **Aryan Bundela** and
 
 </div>
 
+
+---
+
+## ✧ Releases
+
+The first stable project release is available:
+
+- **[DiagramGen v1.0.0 — Initial Release](https://github.com/iamnikhil-adev/diagramgen/releases/tag/v1.0.0)**
+- **Git tag:** `v1.0.0`
+- **Release status:** Published
+- **Target branch:** `main`
+
+You can download the source snapshot from the release page, or use GitHub's automatically generated archives:
+
+- [Download source as ZIP](https://github.com/iamnikhil-adev/diagramgen/archive/refs/tags/v1.0.0.zip)
+- [Download source as TAR.GZ](https://github.com/iamnikhil-adev/diagramgen/archive/refs/tags/v1.0.0.tar.gz)
+
+The release currently provides source archives rather than prebuilt application binaries. Follow the setup instructions above to install dependencies and run DiagramGen.
+
+## ✧ Packages
+
+DiagramGen is distributed as a **Next.js application**, not as a reusable npm library or SDK. There is no separate npm install command for the application.
+
+To run it, clone the repository and follow the [Getting started](#-getting-started) instructions. You will need Node.js, npm, and a Gemini or Groq API key for AI-powered generation.
+
+No separately published GitHub Package or container image is currently provided. The [GitHub Packages page](https://github.com/iamnikhil-adev/diagramgen/packages) is where future published packages or container images will appear.
+
 ---
 
 ## ✧ License
