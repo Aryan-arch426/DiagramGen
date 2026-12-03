@@ -11,7 +11,7 @@ function limited(ip: string) {
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 600_000);
   recent.push(now);
   hits.set(ip, recent);
-  if (hits.size > 5000) hits.clear();
+  if (hits.size > 5000) hits.delete(hits.keys().next().value!); // drop the oldest, so a flood of fake IPs cannot reset everyone's count
   return recent.length > 10;
 }
 
@@ -125,6 +125,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Too many requests. Wait a few minutes, or open a diagram from the showcase." }, { status: 429 });
   }
 
+  if (!req.headers.get("content-type")?.startsWith("application/json")) return NextResponse.json({ error: "Send JSON." }, { status: 415 }); // a cross-site form post must not spend the quota
   const body = await req.json().catch(() => null);
   const prompt = str(body?.prompt, 1500);
   if (!prompt) return NextResponse.json({ error: "Describe the diagram in 1 to 1500 characters." }, { status: 400 });
