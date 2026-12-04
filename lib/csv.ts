@@ -1,10 +1,26 @@
 export type Col = { name: string; type: string; nullPct: number; unique: number };
 export type Table = { name: string; rows: number; cols: Col[] };
 
+function detectSeparator(text: string) {
+  const counts = { ",": 0, ";": 0, "\t": 0 };
+  let quoted = false;
+  // Count separators in the first record, which can span several lines.
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      if (quoted && text[i + 1] === '"') i++;
+      else quoted = !quoted;
+    } else if (!quoted) {
+      if (c === "\r" || c === "\n") break;
+      if (c === "," || c === ";" || c === "\t") counts[c]++;
+    }
+  }
+  const separators = [",", ";", "\t"] as const;
+  return separators.reduce((best, candidate) => counts[candidate] > counts[best] ? candidate : best);
+}
+
 function parse(text: string): string[][] {
-  // Excel in many countries saves ";" or tab separated files: use whichever separator the header line has most of
-  const header = text.split(/\r?\n/, 1)[0];
-  const sep = [",", ";", "\t"].map((d) => [d, header.split(d).length] as const).sort((a, b) => b[1] - a[1])[0][0];
+  const sep = detectSeparator(text);
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";

@@ -23,6 +23,22 @@ test("reads tab separated files", async () => {
   assert.equal(t.cols.length, 2);
 });
 
+test("detects semicolons when a quoted header contains commas and escaped quotes", async () => {
+  const t = await profileFile(csv("people.csv", '"Last, First, ""Nickname""";age\r\n"Smith, Ann, A";34\r\n'));
+  assert.deepEqual(t.cols.map((c) => [c.name, c.type]), [
+    ['Last, First, "Nickname"', "text"],
+    ["age", "integer"],
+  ]);
+});
+
+test("detects tabs after a multiline quoted header", async () => {
+  const t = await profileFile(csv("people.csv", '"Full\r\nname"\tage\r\nAnn\t34\r\n'));
+  assert.deepEqual(t.cols.map((c) => [c.name, c.type]), [
+    ["Full\r\nname", "text"],
+    ["age", "integer"],
+  ]);
+});
+
 test("schema text flags all-unique columns and sends no row values", async () => {
   const t = await profileFile(csv("users.csv", "id,email\n1,secret-one@example.com\n2,secret-two@example.com\n"));
   const text = schemaText([t]);
