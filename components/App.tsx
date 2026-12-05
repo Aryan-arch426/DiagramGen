@@ -183,6 +183,9 @@ export default function App() {
     if (tab === "describe") {
       // Exact topic searches open the sourced illustration; more specific prompts still use generation.
       if (/^(?:the )?(?:human )?heart(?: diagram)?[.!?]?$/i.test(note)) void openGallery("heart");
+      else if (/^(?:a )?(?:water molecule|h2o)(?: diagram)?[.!?]?$/i.test(note)) void openGallery("water");
+      else if (/^(?:a )?(?:simple (?:electric )?circuit)(?: diagram)?[.!?]?$/i.test(note)) void openGallery("simple-circuit");
+      else if (/^(?:the )?(?:layers of (?:the )?earth|earth layers)(?: diagram)?[.!?]?$/i.test(note)) void openGallery("earth-layers");
       else if (note) void run(note);
       return;
     }

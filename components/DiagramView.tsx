@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Copy, Download, Image as ImageIcon, Minus, Plus, RotateCcw, Tag, Wrench } from "lucide-react";
 import type { Table } from "@/lib/csv";
 import { HEART_PARTS, HEART_SOURCE } from "@/lib/heart-content";
 import { downloadPng, downloadSvg } from "@/lib/export";
+
+const HeartModel = dynamic(() => import("./HeartModel"), { ssr: false, loading: () => <p className="p-4">Loading heart model…</p> });
 
 type Props = {
   svg: string;
@@ -16,7 +19,7 @@ type Props = {
   onRedraw: (code: string) => Promise<string | null>;
 };
 
-type Tab = "diagram" | "code" | "profile";
+type Tab = "diagram" | "code" | "profile" | "heart3d";
 
 const btn =
   "press hard-sm inline-flex items-center gap-2 rounded-lg border border-ink bg-paper px-3 py-2 text-sm font-medium hover:bg-wash";
@@ -60,6 +63,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
 
   useEffect(() => {
     setDraft(code);
+    setTab("diagram");
     setView({ x: 0, y: 0, k: 1 });
     setErr("");
     offsets.current.clear();
@@ -158,6 +162,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
 
   const tabs: [Tab, string][] = [["diagram", "Diagram"], ["code", "Source code"]];
   if (tables.length) tabs.push(["profile", "Data profile"]);
+  if (code.includes('data-source="wikimedia-heart"')) tabs.push(["heart3d", "3D heart"]);
 
   return (
     <div>
@@ -186,10 +191,10 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
         <button className={btn} onClick={() => navigator.clipboard.writeText(code).then(() => flash("Code copied"))}>
           <Copy size={15} aria-hidden /> Copy code
         </button>
-        <button className={btn} onClick={() => downloadSvg(out())}>
+        <button disabled={tab === "heart3d"} title={tab === "heart3d" ? "2D export is available from the Diagram tab" : undefined} className={btn} onClick={() => downloadSvg(out())}>
           <Download size={15} aria-hidden /> SVG
         </button>
-        <button className={btn} onClick={() => downloadPng(out()).catch((e: Error) => flash(e.message))}>
+        <button disabled={tab === "heart3d"} title={tab === "heart3d" ? "2D export is available from the Diagram tab" : undefined} className={btn} onClick={() => downloadPng(out()).catch((e: Error) => flash(e.message))}>
           <ImageIcon size={15} aria-hidden /> PNG
         </button>
       </div>
@@ -199,6 +204,9 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
           Demo mode: no API key is set, so this diagram was built from your words without AI. Add a free GEMINI_API_KEY to use AI.
         </p>
       )}
+      {code.includes('data-source="openstax-circuit"') && <p className="border-b border-ink/15 px-4 py-2 text-sm text-pencil">Original schematic. Science reference: <a className="underline" href="https://openstax.org/books/college-physics-2e/pages/20-2-ohms-law-resistance-and-simple-circuits" target="_blank" rel="noreferrer">OpenStax: simple circuits</a>.</p>}
+      {code.includes('data-source="nasa-earth"') && <p className="border-b border-ink/15 px-4 py-2 text-sm text-pencil">Original schematic, not to scale. Science reference: <a className="underline" href="https://science.nasa.gov/earth/facts/" target="_blank" rel="noreferrer">NASA Earth facts</a>.</p>}
+      {code.includes('data-source="pubchem-water"') && <p className="border-b border-ink/15 px-4 py-2 text-sm text-pencil">Molecular composition and connectivity based on <a className="underline" href="https://pubchem.ncbi.nlm.nih.gov/compound/962" target="_blank" rel="noreferrer">PubChem water (CID 962)</a>. The diagram is a simplified illustration; sizes are not to scale.</p>}
       {code.includes('data-source="wikimedia-heart"') && (
         <p className="border-b border-ink/15 px-4 py-2 text-sm text-pencil">
           Heart illustration by ZooFari and Rehua, adapted for label controls.{" "}
@@ -286,7 +294,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
           <p className="pointer-events-none absolute bottom-3 left-4 text-xs text-pencil max-sm:hidden">Drag the background to pan. Ctrl + scroll to zoom.</p>
           {parts.length > 0 ? (
             <div className="border-t border-ink/15 p-4">
-              <p className="text-sm text-pencil">Drag a part to separate it. Select a part and use the arrow buttons for precise movement.{moved && " Labels are hidden while parts are moved because their original connectors no longer apply."}</p>
+              <p className="text-sm text-pencil">Drag a part to separate it. Select a part and use the arrow buttons for precise movement.{moved && " Labels and connector lines are hidden while parts are moved because their original positions no longer apply."}</p>
               <div className="mt-2 flex flex-wrap gap-2" aria-label="Diagram parts">
                 {parts.map((part) => <button key={part.id} aria-pressed={selected === part.id} className={btn} onClick={() => setSelected(part.id)}>{part.name}</button>)}
               </div>
@@ -308,6 +316,8 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
           ) : <p className="border-t border-ink/15 px-4 py-3 text-sm text-pencil">This illustration does not have separately identified parts to move.</p>}
         </div>
       )}
+
+      {tab === "heart3d" && <HeartModel />}
 
       {tab === "code" && (
         <div className="p-4">
