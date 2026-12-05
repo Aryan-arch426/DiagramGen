@@ -8,6 +8,7 @@ import { Moon, PenLine, Sun, TriangleAlert, Upload } from "lucide-react";
 import Loader from "./Loader";
 import DiagramView from "./DiagramView";
 import ScienceExplorer from "./ScienceExplorer";
+import LearningWorkspace from "./LearningWorkspace";
 import { DiagramTypes, Footer, Gallery, HowItWorks } from "./Sections";
 import { GALLERY } from "@/lib/gallery";
 import { profileFile, schemaText, type Table } from "@/lib/csv";
@@ -221,6 +222,7 @@ export default function App() {
             DiagramGen
           </a>
           <nav className="flex items-center gap-6 text-sm font-medium">
+            <a href="#learn" className="hover:text-blue">Learn</a>
             <a href="#science" className="hover:text-blue">Explore science</a>
             <a href="#how" className="hover:text-blue max-sm:hidden">How it works</a>
             <a href="#types" className="hover:text-blue max-sm:hidden">Diagram types</a>
@@ -347,6 +349,7 @@ export default function App() {
         </section>
       )}
 
+      <LearningWorkspace />
       <ScienceExplorer />
       <Gallery onOpen={openGallery} />
       <HowItWorks />

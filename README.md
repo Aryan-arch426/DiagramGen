@@ -429,3 +429,9 @@ The Earth layers topic includes an original schematic 3D cutaway using Three.js.
 The topic records in `lib/science.ts` include subject, suggested grade range, objective, part explanations and links to educational sources. Curriculum mapping, comprehensive syllabus coverage, localization, and independently reviewed content remain future work.
 
 To run on another device on the same trusted Wi-Fi, run `npm run dev -- --hostname 0.0.0.0` and open `http://<computer-ip>:3000` on the phone. Network firewalls may need to allow the connection. API keys stay in `.env.local`, never in `.env.example`.
+
+## Interactive AI learning diagrams
+
+The Learn section asks a configured Gemini or Groq provider for a structured conceptual diagram. The server validates bounded shape geometry, unique part IDs, descriptions and relationship references before returning a response. Students can select a part on the diagram or in the list, read its explanation, isolate it, restore it, and ask a follow-up question. The question and diagram metadata are sent to the configured provider. Use the existing `.env.local` provider settings. The new learning workflow requires a provider; the existing diagram generator retains its no-key demo mode.
+
+The learning renderer uses editable conceptual rectangles and ellipses, not detailed scientific artwork. Validation checks the structure and shape bounds, not scientific accuracy or whether shapes faithfully depict their names. Treat diagrams and answers as unverified. The existing Mermaid and SVG editor has separate rendering and does not offer the learning workspace's part isolation. Raster PNG/JPG segmentation is not implemented. The water-cycle generation and follow-up were checked manually; the OpenStax and NASA sources linked in the science explorer describe the curated schematic topics.
