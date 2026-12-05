@@ -1,5 +1,7 @@
 "use client";
 
+import { isHeartReferenceRequest } from "@/lib/curated";
+
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
@@ -182,7 +184,7 @@ export default function App() {
     const note = prompt.trim();
     if (tab === "describe") {
       // Exact topic searches open the sourced illustration; more specific prompts still use generation.
-      if (/^(?:the )?(?:human )?heart(?: diagram)?[.!?]?$/i.test(note)) void openGallery("heart");
+      if (isHeartReferenceRequest(note)) void openGallery("heart");
       else if (/^(?:a )?(?:water molecule|h2o)(?: diagram)?[.!?]?$/i.test(note)) void openGallery("water");
       else if (/^(?:a )?(?:simple (?:electric )?circuit)(?: diagram)?[.!?]?$/i.test(note)) void openGallery("simple-circuit");
       else if (/^(?:the )?(?:layers of (?:the )?earth|earth layers)(?: diagram)?[.!?]?$/i.test(note)) void openGallery("earth-layers");

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { Copy, Download, Image as ImageIcon, Minus, Plus, RotateCcw, Tag, Wrench } from "lucide-react";
 import type { Table } from "@/lib/csv";
 import { HEART_PARTS, HEART_SOURCE } from "@/lib/heart-content";
+import HeartReference from "./HeartReference";
 import { downloadPng, downloadSvg } from "@/lib/export";
 
 const HeartModel = dynamic(() => import("./HeartModel"), { ssr: false, loading: () => <p className="p-4">Loading heart model…</p> });
@@ -19,7 +20,7 @@ type Props = {
   onRedraw: (code: string) => Promise<string | null>;
 };
 
-type Tab = "diagram" | "code" | "profile" | "heart3d";
+type Tab = "diagram" | "code" | "profile" | "heart3d" | "textbook";
 
 const btn =
   "press hard-sm inline-flex items-center gap-2 rounded-lg border border-ink bg-paper px-3 py-2 text-sm font-medium hover:bg-wash";
@@ -44,7 +45,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
     const output = new XMLSerializer().serializeToString(doc.documentElement);
     return labels || !hasLabels ? output : withoutLabels(output);
   };
-  const [tab, setTab] = useState<Tab>("diagram");
+  const [tab, setTab] = useState<Tab>(code.includes('data-source="wikimedia-heart"') ? "textbook" : "diagram");
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const [draft, setDraft] = useState(code);
   const [err, setErr] = useState("");
@@ -63,7 +64,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
 
   useEffect(() => {
     setDraft(code);
-    setTab("diagram");
+    setTab(code.includes('data-source="wikimedia-heart"') ? "textbook" : "diagram");
     setView({ x: 0, y: 0, k: 1 });
     setErr("");
     offsets.current.clear();
@@ -162,7 +163,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
 
   const tabs: [Tab, string][] = [["diagram", "Diagram"], ["code", "Source code"]];
   if (tables.length) tabs.push(["profile", "Data profile"]);
-  if (code.includes('data-source="wikimedia-heart"')) tabs.push(["heart3d", "3D heart"]);
+  if (code.includes('data-source="wikimedia-heart"')) { tabs.unshift(["textbook", "Textbook heart"]); tabs.push(["heart3d", "3D heart"]); }
 
   return (
     <div>
@@ -188,13 +189,13 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
             </span>
           )}
         </span>
-        <button className={btn} onClick={() => navigator.clipboard.writeText(code).then(() => flash("Code copied"))}>
+        <button disabled={tab === "textbook" || tab === "heart3d"} title={tab === "textbook" || tab === "heart3d" ? "Source code is available from the Diagram tab" : undefined} className={btn} onClick={() => navigator.clipboard.writeText(code).then(() => flash("Code copied"))}>
           <Copy size={15} aria-hidden /> Copy code
         </button>
-        <button disabled={tab === "heart3d"} title={tab === "heart3d" ? "2D export is available from the Diagram tab" : undefined} className={btn} onClick={() => downloadSvg(out())}>
+        <button disabled={tab === "heart3d" || tab === "textbook"} title={tab === "heart3d" || tab === "textbook" ? "SVG export is available from the Diagram tab" : undefined} className={btn} onClick={() => downloadSvg(out())}>
           <Download size={15} aria-hidden /> SVG
         </button>
-        <button disabled={tab === "heart3d"} title={tab === "heart3d" ? "2D export is available from the Diagram tab" : undefined} className={btn} onClick={() => downloadPng(out()).catch((e: Error) => flash(e.message))}>
+        <button disabled={tab === "heart3d" || tab === "textbook"} title={tab === "heart3d" || tab === "textbook" ? "PNG export is available from the Diagram tab" : undefined} className={btn} onClick={() => downloadPng(out()).catch((e: Error) => flash(e.message))}>
           <ImageIcon size={15} aria-hidden /> PNG
         </button>
       </div>
@@ -207,7 +208,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
       {code.includes('data-source="openstax-circuit"') && <p className="border-b border-ink/15 px-4 py-2 text-sm text-pencil">Original schematic. Science reference: <a className="underline" href="https://openstax.org/books/college-physics-2e/pages/20-2-ohms-law-resistance-and-simple-circuits" target="_blank" rel="noreferrer">OpenStax: simple circuits</a>.</p>}
       {code.includes('data-source="nasa-earth"') && <p className="border-b border-ink/15 px-4 py-2 text-sm text-pencil">Original schematic, not to scale. Science reference: <a className="underline" href="https://science.nasa.gov/earth/facts/" target="_blank" rel="noreferrer">NASA Earth facts</a>.</p>}
       {code.includes('data-source="pubchem-water"') && <p className="border-b border-ink/15 px-4 py-2 text-sm text-pencil">Molecular composition and connectivity based on <a className="underline" href="https://pubchem.ncbi.nlm.nih.gov/compound/962" target="_blank" rel="noreferrer">PubChem water (CID 962)</a>. The diagram is a simplified illustration; sizes are not to scale.</p>}
-      {code.includes('data-source="wikimedia-heart"') && (
+      {code.includes('data-source="wikimedia-heart"') && tab === "diagram" && (
         <p className="border-b border-ink/15 px-4 py-2 text-sm text-pencil">
           Heart illustration by ZooFari and Rehua, adapted for label controls.{" "}
           <a className="underline" href="https://commons.wikimedia.org/wiki/File:Heart_diagram_(en).svg" target="_blank" rel="noreferrer">Source</a>{" · "}
@@ -317,6 +318,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
         </div>
       )}
 
+      {tab === "textbook" && <HeartReference />}
       {tab === "heart3d" && <HeartModel />}
 
       {tab === "code" && (
