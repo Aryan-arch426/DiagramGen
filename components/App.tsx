@@ -244,6 +244,9 @@ export default function App() {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/75">
             Plain English or CSV files in. A flowchart, a data model or a labeled drawing of a cell out, ready to edit and export.
           </p>
+          <a href="#learn" className="press hard-sm mt-5 inline-flex w-fit items-center rounded-xl border border-ink bg-ink px-5 py-3 font-semibold text-vellum hover:bg-blue">
+            Try interactive learning diagrams
+          </a>
 
           <div className="hard mt-10 w-full max-w-2xl rounded-2xl border border-ink bg-paper/95 p-4 backdrop-blur-sm">
             <div role="tablist" className="mb-3 flex gap-1">
