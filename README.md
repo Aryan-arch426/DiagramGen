@@ -419,3 +419,13 @@ DiagramGen is licensed under the **ISC License**. You are free to use, copy, mod
 See the [LICENSE](LICENSE) file for the full license text.
 
 Copyright © 2026 Aryan Bundela and Nikhil Chandwani.
+
+## Science explorer
+
+The Explore science section contains original simplified 2D schematics for animal cells, simple circuits, atomic structure and Earth layers. Select parts from the diagram or the parts list, isolate a part, hide labels, zoom, and export SVG or PNG. The diagrams are conceptual and are not expert reviewed or drawn to scale. The existing prompt and CSV workspace supports custom requests. Generated diagrams require scientific review and do not have automatic part segmentation.
+
+The Earth layers topic includes an original schematic 3D cutaway using Three.js. Drag to rotate, scroll or pinch to zoom, select or hide layers, isolate a selection, or restore the model. Other topics show an unavailable message in 3D. Rendering requires WebGL. No 3D human anatomy model or raster-image segmentation is included. The heart showcase is an adapted illustration by ZooFari and Rehua from Wikimedia Commons, licensed CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:Heart_diagram_(en).svg; https://creativecommons.org/licenses/by-sa/3.0/). Its labels can be toggled or edited in source; independent heart-part isolation is not implemented. Existing checks do not establish anatomical accuracy.
+
+The topic records in `lib/science.ts` include subject, suggested grade range, objective, part explanations and links to educational sources. Curriculum mapping, comprehensive syllabus coverage, localization, and independently reviewed content remain future work.
+
+To run on another device on the same trusted Wi-Fi, run `npm run dev -- --hostname 0.0.0.0` and open `http://<computer-ip>:3000` on the phone. Network firewalls may need to allow the connection. API keys stay in `.env.local`, never in `.env.example`.

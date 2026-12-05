@@ -1,3 +1,5 @@
+import heartIllustration from "./heart-illustration.json";
+
 export type GalleryItem = { id: string; title: string; note: string; code: string };
 
 /** Pre-made diagrams: open instantly, no model call, so the site still shows its best work when a free quota runs out. */
@@ -29,13 +31,13 @@ export const GALLERY: GalleryItem[] = [
 <text data-for="nucleus" x="450" y="66" text-anchor="middle">Nucleus</text>
 <text data-for="centrioles" x="150" y="154" text-anchor="end">Centrioles</text>
 <text data-for="nucleolus" x="150" y="239" text-anchor="end">Nucleolus</text>
-<text data-for="smooth-er" x="150" y="298" text-anchor="end">Smooth endoplasmic<tspan x="150" dy="17">reticulum</tspan></text>
+<text data-for="smooth-er" x="150" y="298" text-anchor="end">Smooth endoplasmic <tspan x="150" dy="17">reticulum</tspan></text>
 <text data-for="ribosome" x="150" y="372" text-anchor="end">Ribosomes</text>
 <text data-for="mito-1" x="150" y="436" text-anchor="end">Mitochondrion</text>
 <text data-for="cytoplasm" x="150" y="528" text-anchor="end">Cytoplasm</text>
 <text data-for="membrane" x="735" y="124">Cell membrane</text>
 <text data-for="golgi" x="735" y="176">Golgi apparatus</text>
-<text data-for="rough-er" x="735" y="320">Rough endoplasmic<tspan x="735" dy="17">reticulum</tspan></text>
+<text data-for="rough-er" x="735" y="320">Rough endoplasmic <tspan x="735" dy="17">reticulum</tspan></text>
 <text data-for="mito-2" x="735" y="444">Mitochondrion</text>
 <text data-for="lysosome" x="735" y="510">Lysosome</text>
 </g>
@@ -138,27 +140,8 @@ export const GALLERY: GalleryItem[] = [
   {
     id: "heart",
     title: "Human heart",
-    note: "Chambers and vessels, colored by blood type",
-    code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">
-<text x="500" y="30" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#0F1B3D">Human heart</text>
-<path d="M 500 160 C 420 100 310 140 318 262 C 324 352 404 440 500 540 C 596 440 676 352 682 262 C 690 140 580 100 500 160 Z" fill="#FBD9D9" stroke="#0F1B3D" stroke-width="4"/>
-<path data-part="right-atrium" d="M 336 250 C 336 205 380 186 428 204 L 452 300 C 414 330 340 322 336 250 Z" fill="#9EB8F0" stroke="#0F1B3D" stroke-width="3"/>
-<path data-part="left-atrium" d="M 572 206 C 620 188 668 210 664 258 C 660 310 604 332 552 300 Z" fill="#F28B82" stroke="#0F1B3D" stroke-width="3"/>
-<path data-part="right-ventricle" d="M 348 336 C 400 352 452 336 468 344 L 480 476 C 436 466 366 410 348 336 Z" fill="#9EB8F0" stroke="#0F1B3D" stroke-width="3"/>
-<path data-part="left-ventricle" d="M 492 344 C 540 334 628 342 668 336 C 664 404 596 480 500 528 C 494 460 492 400 492 344 Z" fill="#F28B82" stroke="#0F1B3D" stroke-width="3"/>
-<path data-part="aorta" d="M 530 200 C 530 112 640 104 648 176 L 648 214" fill="none" stroke="#E5484D" stroke-width="34"/>
-<path data-part="pulmonary-artery" d="M 470 204 C 452 130 408 118 384 156" fill="none" stroke="#5B8DEF" stroke-width="28"/>
-<path data-part="vena-cava" d="M 372 196 L 372 96" fill="none" stroke="#5B8DEF" stroke-width="26"/>
-<g id="dg-labels" font-family="sans-serif" font-size="16" fill="#0F1B3D">
-<text data-for="vena-cava" x="300" y="100" text-anchor="end">Superior vena cava</text>
-<text data-for="pulmonary-artery" x="300" y="150" text-anchor="end">Pulmonary artery</text>
-<text data-for="right-atrium" x="300" y="260" text-anchor="end">Right atrium</text>
-<text data-for="right-ventricle" x="300" y="400" text-anchor="end">Right ventricle</text>
-<text data-for="aorta" x="720" y="130">Aorta</text>
-<text data-for="left-atrium" x="720" y="260">Left atrium</text>
-<text data-for="left-ventricle" x="720" y="420">Left ventricle</text>
-</g>
-</svg>`,
+    note: "Detailed cutaway with chambers, valves and vessels",
+    code: heartIllustration,
   },
   {
     id: "plant",

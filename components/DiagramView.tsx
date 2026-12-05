@@ -134,6 +134,13 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
           Demo mode: no API key is set, so this diagram was built from your words without AI. Add a free GEMINI_API_KEY to use AI.
         </p>
       )}
+      {code.includes('data-source="wikimedia-heart"') && (
+        <p className="border-b border-ink/15 px-4 py-2 text-sm text-pencil">
+          Heart illustration by ZooFari and Rehua, adapted for label controls.{" "}
+          <a className="underline" href="https://commons.wikimedia.org/wiki/File:Heart_diagram_(en).svg" target="_blank" rel="noreferrer">Source</a>{" · "}
+          <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>.
+        </p>
+      )}
       <p aria-live="polite" className="h-0 overflow-visible px-4 text-sm font-medium text-blue">{note}</p>
 
       {tab === "diagram" && (
@@ -204,7 +211,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
             spellCheck={false}
             className="h-[52vh] min-h-[320px] w-full resize-y rounded-lg border border-ink/30 bg-paper p-4 font-mono text-sm leading-relaxed"
           />
-          {code.trimStart().startsWith("<svg") && (
+          {code.trimStart().startsWith("<svg") && code.includes("data-for=") && (
             <p className="mt-2 text-sm text-pencil">Leader lines are drawn when the page renders, so they are not in this code.</p>
           )}
           <div className="mt-3 flex items-start gap-3">
