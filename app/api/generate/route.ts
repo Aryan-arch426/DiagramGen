@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { MINI, pickExample, system } from "@/lib/prompt";
 import { validateLearningDiagram } from "@/lib/learning";
+import { isAllowedOrigin, readLimitedJson } from "@/lib/request-security";
 
 export const runtime = "nodejs";
 export const maxDuration = 60; // three providers at 15 seconds each must fit; Vercel Hobby allows up to 300
@@ -29,12 +30,12 @@ class HttpError extends Error {
   constructor(public status: number) { super(`HTTP ${status}`); }
 }
 
-async function post(url: string, headers: Record<string, string>, body: unknown) {
+async function post(url: string, headers: Record<string, string>, body: unknown, signal: AbortSignal) {
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
   });
   if (!res.ok) throw new HttpError(res.status);
   return res.json();
@@ -43,7 +44,7 @@ async function post(url: string, headers: Record<string, string>, body: unknown)
 type Provider = { name: string; run: (user: string, example: string, instruction?: string) => Promise<string> };
 
 // Order = preference. Only providers with a key are used. Model names live in env vars because vendors retire them.
-function providers(): Provider[] {
+function providers(signal: AbortSignal): Provider[] {
   const list: Provider[] = [];
   const g = process.env.GEMINI_API_KEY;
   // Each Gemini model has its own capacity pool: when one is overloaded (503) the next usually answers.
@@ -60,6 +61,7 @@ function providers(): Provider[] {
             contents: [{ role: "user", parts: [{ text: user }] }],
             generationConfig: { maxOutputTokens: 8192, temperature: 0.4 }, // thinking tokens share this budget with the answer
           },
+          signal,
         );
         return (d.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("");
       },
@@ -79,6 +81,7 @@ function providers(): Provider[] {
             max_tokens: 6000,
             messages: [{ role: "system", content: instruction ?? system(MINI) }, { role: "user", content: user }],
           },
+          signal,
         );
         return d.choices?.[0]?.message?.content ?? "";
       },
@@ -91,12 +94,13 @@ const clean = (t: string) =>
   t.replace(/^\s*```(?:mermaid|svg|xml)?\s*/i, "").replace(/```\s*$/, "").trim();
 
 /** Each provider is tried once, in order. Retrying an overloaded model only adds delay; the next one usually answers. */
-async function complete(list: Provider[], user: string, example: string): Promise<string> {
+async function complete(list: Provider[], user: string, example: string, signalForRequest?: AbortSignal): Promise<string> {
   for (const p of list) {
     try {
       const text = clean(await p.run(user, example));
       if (text) return text;
     } catch (e) {
+      if (signalForRequest?.aborted) throw e;
       console.error(`[diagramgen] ${p.name} failed with status ${(e as { status?: number }).status ?? "timeout or network error"}`);
     }
   }
@@ -121,20 +125,24 @@ function demoDiagram(prompt: string) {
 }
 
 export async function POST(req: Request) {
+  if (!isAllowedOrigin(req.headers, req.url)) return NextResponse.json({ error: "Cross-site requests are not allowed." }, { status: 403 });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   if (limited(ip)) {
     return NextResponse.json({ error: "Too many requests. Wait a few minutes, or open a diagram from the showcase." }, { status: 429 });
   }
 
   if (!req.headers.get("content-type")?.startsWith("application/json")) return NextResponse.json({ error: "Send JSON." }, { status: 415 }); // a cross-site form post must not spend the quota
-  const body = await req.json().catch(() => null);
+  let body: Record<string, unknown> | null;
+  try { const parsed = await readLimitedJson(req); body = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, unknown> : null; } catch (error) {
+    return NextResponse.json({ error: error instanceof RangeError ? "Request is too large." : "Invalid JSON." }, { status: error instanceof RangeError ? 413 : 400 });
+  }
   const prompt = str(body?.prompt, 1500);
   if (!prompt) return NextResponse.json({ error: "Describe the diagram in 1 to 1500 characters." }, { status: 400 });
   const schema = str(body?.schema, 6000);
   const previousCode = str(body?.previousCode, 14000);
   const parseError = str(body?.error, 800);
 
-  const list = providers();
+  const list = providers(req.signal);
   if (body?.mode === "learn" || body?.mode === "question") {
     if (!list.length) return NextResponse.json({ error: "AI learning requires a configured provider." }, { status: 503 });
     if (overDailyCap()) return NextResponse.json({ error: "Today's free quota is used up. Try again tomorrow." }, { status: 429 });
@@ -181,7 +189,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    return NextResponse.json({ code: await complete(list, user, pickExample(prompt)) });
+    return NextResponse.json({ code: await complete(list, user, pickExample(prompt), req.signal) });
   } catch {
     return NextResponse.json({ error: "Every model provider is busy right now. Try again in a minute, or open a diagram from the showcase." }, { status: 502 });
   }

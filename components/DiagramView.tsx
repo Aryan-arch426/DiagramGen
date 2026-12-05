@@ -39,7 +39,9 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
     // Start from the clean rendered SVG, including when the source tab is open.
     const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
     doc.querySelectorAll<SVGGraphicsElement>("[data-part]").forEach((part) => {
-      const offset = offsets.current.get(part.getAttribute("data-part") || "");
+      const id = part.getAttribute("data-part") || "";
+      if (isolated && id !== isolated) { part.remove(); return; }
+      const offset = offsets.current.get(id);
       if (offset) part.setAttribute("transform", `translate(${offset.x} ${offset.y}) ${part.getAttribute("transform") || ""}`);
     });
     const output = new XMLSerializer().serializeToString(doc.documentElement);
@@ -52,6 +54,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
   const [note, setNote] = useState("");
   const [parts, setParts] = useState<{ id: string; name: string }[]>([]);
   const [selected, setSelected] = useState("");
+  const [isolated, setIsolated] = useState("");
   const [heartPart, setHeartPart] = useState("");
   const [moved, setMoved] = useState(false);
   const offsets = useRef(new Map<string, { x: number; y: number }>());
@@ -70,6 +73,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
     offsets.current.clear();
     setMoved(false);
     setSelected("");
+    setIsolated("");
     setHeartPart("");
     setLabels(true);
   }, [code, svg]);
@@ -85,14 +89,15 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
       if (!id || found.some((item) => item.id === id) || part.parentElement?.closest("[data-part]")) return;
       const label = Array.from(root.querySelectorAll("text[data-for]")).find((el) => el.getAttribute("data-for") === id);
       found.push({ id, name: label?.textContent?.trim() || id.replace(/[-_]/g, " ") });
-      part.dataset.originalTransform = part.getAttribute("transform") || "";
+      if (part.dataset.originalTransform === undefined) part.dataset.originalTransform = part.getAttribute("transform") || "";
+      part.style.display = isolated && id !== isolated ? "none" : "";
       part.style.cursor = "grab";
       part.style.touchAction = "none";
       const offset = offsets.current.get(id);
       if (offset) part.setAttribute("transform", `translate(${offset.x} ${offset.y}) ${part.dataset.originalTransform}`);
     });
     setParts(found);
-  }, [svg, tab]);
+  }, [svg, tab, isolated]);
 
   const movePart = (id: string, x: number, y: number) => {
     const part = Array.from(holder.current?.querySelectorAll<SVGGraphicsElement>("[data-part]") || []).find((el) => el.getAttribute("data-part") === id);
@@ -110,6 +115,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
       if (original) part.setAttribute("transform", original); else part.removeAttribute("transform");
     });
     setMoved(false);
+    setIsolated("");
     setLabels(true);
   };
   const pointIn = (parent: SVGGraphicsElement, x: number, y: number) => {
@@ -200,6 +206,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
         </button>
       </div>
 
+      {!demo && seconds > 0 && <p className="border-b border-ink/15 bg-wash px-4 py-2 text-sm">AI-generated diagram: check labels and scientific details against a reliable source before studying or sharing.</p>}
       {demo && (
         <p className="border-b border-ink/15 bg-wash px-4 py-2 text-sm">
           Demo mode: no API key is set, so this diagram was built from your words without AI. Add a free GEMINI_API_KEY to use AI.
@@ -284,7 +291,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
           </div>
           <div className="absolute bottom-3 right-3 flex gap-2">
             {hasLabels && (
-              <button aria-pressed={labels} disabled={moved} title={moved ? "Restore parts to show their original connectors" : undefined} onClick={() => setLabels((v) => !v)} className={labels ? btn.replace("bg-paper", "bg-ink text-vellum").replace("hover:bg-wash", "hover:bg-blue") : btn}>
+              <button aria-pressed={labels} disabled={moved || !!isolated} title={moved || isolated ? "Restore parts to show their original connectors" : undefined} onClick={() => setLabels((v) => !v)} className={labels ? btn.replace("bg-paper", "bg-ink text-vellum").replace("hover:bg-wash", "hover:bg-blue") : btn}>
                 <Tag size={15} aria-hidden /> Labels {labels ? "on" : "off"}
               </button>
             )}
@@ -297,10 +304,12 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
             <div className="border-t border-ink/15 p-4">
               <p className="text-sm text-pencil">Drag a part to separate it. Select a part and use the arrow buttons for precise movement.{moved && " Labels and connector lines are hidden while parts are moved because their original positions no longer apply."}</p>
               <div className="mt-2 flex flex-wrap gap-2" aria-label="Diagram parts">
-                {parts.map((part) => <button key={part.id} aria-pressed={selected === part.id} className={btn} onClick={() => setSelected(part.id)}>{part.name}</button>)}
+                {parts.map((part) => <button key={part.id} aria-pressed={selected === part.id} className={btn} onClick={() => { setSelected(part.id); if (isolated) setIsolated(part.id); }}>{part.name}</button>)}
               </div>
+              {isolated && <p className="mt-2 text-sm text-pencil">Showing only the selected identified part. Unidentified background shapes may remain.</p>}
               {selected && <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={`Move ${parts.find((p) => p.id === selected)?.name || "part"}`}>
                 {([["Left", -10, 0], ["Right", 10, 0], ["Up", 0, -10], ["Down", 0, 10]] as const).map(([name, dx, dy]) => <button key={name} className={btn} onClick={() => { const pos = offsets.current.get(selected) || { x: 0, y: 0 }; movePart(selected, pos.x + dx, pos.y + dy); }}>Move {name.toLowerCase()}</button>)}
+                <button className={btn} onClick={() => { if (isolated) { setIsolated(""); if (!moved) setLabels(true); } else { setIsolated(selected); setLabels(false); } }}>{isolated ? "Show all parts" : "Isolate part"}</button>
                 <button className={btn} onClick={restoreParts}>Put parts back</button>
               </div>}
             </div>
