@@ -8,7 +8,6 @@ import { Moon, PenLine, Sun, TriangleAlert, Upload } from "lucide-react";
 import Loader from "./Loader";
 import DiagramView from "./DiagramView";
 import ScienceExplorer from "./ScienceExplorer";
-import LearningWorkspace from "./LearningWorkspace";
 import { DiagramTypes, Footer, Gallery, HowItWorks } from "./Sections";
 import { GALLERY } from "@/lib/gallery";
 import { profileFile, schemaText, type Table } from "@/lib/csv";
@@ -181,7 +180,12 @@ export default function App() {
 
   const submit = () => {
     const note = prompt.trim();
-    if (tab === "describe") { if (note) run(note); return; }
+    if (tab === "describe") {
+      // Exact topic searches open the sourced illustration; more specific prompts still use generation.
+      if (/^(?:the )?(?:human )?heart(?: diagram)?[.!?]?$/i.test(note)) void openGallery("heart");
+      else if (note) void run(note);
+      return;
+    }
     if (!tables.length) { setCsvErr("Choose at least one CSV file first."); return; }
     run(`Draw a data model for these tables.${note ? ` Note from the user: ${note}` : ""}`, schemaText(tables), tables);
   };
@@ -222,7 +226,6 @@ export default function App() {
             DiagramGen
           </a>
           <nav className="flex items-center gap-6 text-sm font-medium">
-            <a href="#learn" className="hover:text-blue">Learn</a>
             <a href="#science" className="hover:text-blue">Explore science</a>
             <a href="#how" className="hover:text-blue max-sm:hidden">How it works</a>
             <a href="#types" className="hover:text-blue max-sm:hidden">Diagram types</a>
@@ -244,10 +247,6 @@ export default function App() {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/75">
             Plain English or CSV files in. A flowchart, a data model or a labeled drawing of a cell out, ready to edit and export.
           </p>
-          <a href="#learn" className="press hard-sm mt-5 inline-flex w-fit items-center rounded-xl border border-ink bg-ink px-5 py-3 font-semibold text-vellum hover:bg-blue">
-            Try interactive learning diagrams
-          </a>
-
           <div className="hard mt-10 w-full max-w-2xl rounded-2xl border border-ink bg-paper/95 p-4 backdrop-blur-sm">
             <div role="tablist" className="mb-3 flex gap-1">
               {([["describe", "Describe"], ["csv", "From CSV"]] as const).map(([id, label]) => (
@@ -352,7 +351,6 @@ export default function App() {
         </section>
       )}
 
-      <LearningWorkspace />
       <ScienceExplorer />
       <Gallery onOpen={openGallery} />
       <HowItWorks />

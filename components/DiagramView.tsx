@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy, Download, Image as ImageIcon, Minus, Plus, RotateCcw, Tag, Wrench } from "lucide-react";
 import type { Table } from "@/lib/csv";
+import { HEART_PARTS, HEART_SOURCE } from "@/lib/heart-content";
 import { downloadPng, downloadSvg } from "@/lib/export";
 
 type Props = {
@@ -30,12 +31,27 @@ function withoutLabels(svg: string) {
 export default function DiagramView({ svg, code, tables, repairs, demo, seconds, onRedraw }: Props) {
   const [labels, setLabels] = useState(true);
   const hasLabels = svg.includes('id="dg-labels"');
-  const out = () => (labels || !hasLabels ? svg : withoutLabels(svg));
+  const out = () => {
+    // Start from the clean rendered SVG, including when the source tab is open.
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    doc.querySelectorAll<SVGGraphicsElement>("[data-part]").forEach((part) => {
+      const offset = offsets.current.get(part.getAttribute("data-part") || "");
+      if (offset) part.setAttribute("transform", `translate(${offset.x} ${offset.y}) ${part.getAttribute("transform") || ""}`);
+    });
+    const output = new XMLSerializer().serializeToString(doc.documentElement);
+    return labels || !hasLabels ? output : withoutLabels(output);
+  };
   const [tab, setTab] = useState<Tab>("diagram");
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const [draft, setDraft] = useState(code);
   const [err, setErr] = useState("");
   const [note, setNote] = useState("");
+  const [parts, setParts] = useState<{ id: string; name: string }[]>([]);
+  const [selected, setSelected] = useState("");
+  const [heartPart, setHeartPart] = useState("");
+  const [moved, setMoved] = useState(false);
+  const offsets = useRef(new Map<string, { x: number; y: number }>());
+  const partDrag = useRef<{ id: string; pointer: number; x: number; y: number; startX: number; startY: number; parent: SVGGraphicsElement } | null>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const touches = useRef(new Map<number, { x: number; y: number }>()); // fingers currently down
   const pinch = useRef<{ d: number; cx: number; cy: number } | null>(null); // last distance and midpoint of two fingers
@@ -46,7 +62,55 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
     setDraft(code);
     setView({ x: 0, y: 0, k: 1 });
     setErr("");
+    offsets.current.clear();
+    setMoved(false);
+    setSelected("");
+    setHeartPart("");
+    setLabels(true);
   }, [code, svg]);
+
+  // Only explicitly tagged SVG parts can be moved. Untagged artwork is never
+  // presented as independently separable anatomy.
+  useEffect(() => {
+    const root = holder.current;
+    if (!root) return;
+    const found: { id: string; name: string }[] = [];
+    root.querySelectorAll<SVGGraphicsElement>("[data-part]").forEach((part) => {
+      const id = part.getAttribute("data-part");
+      if (!id || found.some((item) => item.id === id) || part.parentElement?.closest("[data-part]")) return;
+      const label = Array.from(root.querySelectorAll("text[data-for]")).find((el) => el.getAttribute("data-for") === id);
+      found.push({ id, name: label?.textContent?.trim() || id.replace(/[-_]/g, " ") });
+      part.dataset.originalTransform = part.getAttribute("transform") || "";
+      part.style.cursor = "grab";
+      part.style.touchAction = "none";
+      const offset = offsets.current.get(id);
+      if (offset) part.setAttribute("transform", `translate(${offset.x} ${offset.y}) ${part.dataset.originalTransform}`);
+    });
+    setParts(found);
+  }, [svg, tab]);
+
+  const movePart = (id: string, x: number, y: number) => {
+    const part = Array.from(holder.current?.querySelectorAll<SVGGraphicsElement>("[data-part]") || []).find((el) => el.getAttribute("data-part") === id);
+    if (!part) return;
+    offsets.current.set(id, { x, y });
+    part.setAttribute("transform", `translate(${x} ${y}) ${part.dataset.originalTransform || ""}`);
+    setMoved(true);
+    // Existing leader lines describe the assembled drawing and become misleading after a move.
+    setLabels(false);
+  };
+  const restoreParts = () => {
+    offsets.current.clear();
+    holder.current?.querySelectorAll<SVGGraphicsElement>("[data-part]").forEach((part) => {
+      const original = part.dataset.originalTransform;
+      if (original) part.setAttribute("transform", original); else part.removeAttribute("transform");
+    });
+    setMoved(false);
+    setLabels(true);
+  };
+  const pointIn = (parent: SVGGraphicsElement, x: number, y: number) => {
+    const matrix = parent.getScreenCTM();
+    return matrix ? new DOMPoint(x, y).matrixTransform(matrix.inverse()) : null;
+  };
 
   // Ctrl/Cmd + scroll zooms; plain scroll still scrolls the page
   useEffect(() => {
@@ -85,6 +149,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
 
   const zoom = (f: number) => setView((v) => ({ ...v, k: Math.min(3, Math.max(0.4, v.k * f)) }));
   const release = (e: React.PointerEvent) => {
+    if (partDrag.current?.pointer === e.pointerId) partDrag.current = null;
     touches.current.delete(e.pointerId);
     pinch.current = null;
     drag.current = null;
@@ -150,6 +215,21 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
             // touch-pan-y: a finger swiping up or down still scrolls the page instead of getting trapped here
             className="sheet flex h-[62vh] min-h-[380px] cursor-grab touch-pan-y items-center justify-center overflow-hidden active:cursor-grabbing"
             onPointerDown={(e) => {
+              const target = e.target as Element;
+              const part = target.closest<SVGGraphicsElement>("[data-part]");
+              const id = part?.getAttribute("data-part");
+              if (part && id && parts.some((item) => item.id === id) && part.parentElement instanceof SVGGraphicsElement) {
+                const parent = part.parentElement;
+                const point = pointIn(parent, e.clientX, e.clientY);
+                if (point) {
+                  const offset = offsets.current.get(id) || { x: 0, y: 0 };
+                  setSelected(id);
+                  partDrag.current = { id, pointer: e.pointerId, x: point.x, y: point.y, startX: offset.x, startY: offset.y, parent };
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  e.preventDefault();
+                  return;
+                }
+              }
               touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
               pinch.current = null;
               drag.current = { x: e.clientX - view.x, y: e.clientY - view.y };
@@ -162,6 +242,12 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
               e.currentTarget.setPointerCapture(e.pointerId);
             }}
             onPointerMove={(e) => {
+              const active = partDrag.current;
+              if (active && active.pointer === e.pointerId) {
+                const point = pointIn(active.parent, e.clientX, e.clientY);
+                if (point && (Math.abs(point.x - active.x) > 0.5 || Math.abs(point.y - active.y) > 0.5)) movePart(active.id, active.startX + point.x - active.x, active.startY + point.y - active.y);
+                return;
+              }
               if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
               if (touches.current.size === 2) {
                 // two fingers: pinch to zoom, and the midpoint moving pans
@@ -189,7 +275,7 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
           </div>
           <div className="absolute bottom-3 right-3 flex gap-2">
             {hasLabels && (
-              <button aria-pressed={labels} onClick={() => setLabels((v) => !v)} className={labels ? btn.replace("bg-paper", "bg-ink text-vellum").replace("hover:bg-wash", "hover:bg-blue") : btn}>
+              <button aria-pressed={labels} disabled={moved} title={moved ? "Restore parts to show their original connectors" : undefined} onClick={() => setLabels((v) => !v)} className={labels ? btn.replace("bg-paper", "bg-ink text-vellum").replace("hover:bg-wash", "hover:bg-blue") : btn}>
                 <Tag size={15} aria-hidden /> Labels {labels ? "on" : "off"}
               </button>
             )}
@@ -197,7 +283,29 @@ export default function DiagramView({ svg, code, tables, repairs, demo, seconds,
             <button aria-label="Zoom out" className={btn} onClick={() => zoom(0.8)}><Minus size={16} /></button>
             <button aria-label="Reset view" className={btn} onClick={() => setView({ x: 0, y: 0, k: 1 })}><RotateCcw size={16} /></button>
           </div>
-          <p className="pointer-events-none absolute bottom-3 left-4 text-xs text-pencil max-sm:hidden">Drag to pan. Ctrl + scroll to zoom.</p>
+          <p className="pointer-events-none absolute bottom-3 left-4 text-xs text-pencil max-sm:hidden">Drag the background to pan. Ctrl + scroll to zoom.</p>
+          {parts.length > 0 ? (
+            <div className="border-t border-ink/15 p-4">
+              <p className="text-sm text-pencil">Drag a part to separate it. Select a part and use the arrow buttons for precise movement.{moved && " Labels are hidden while parts are moved because their original connectors no longer apply."}</p>
+              <div className="mt-2 flex flex-wrap gap-2" aria-label="Diagram parts">
+                {parts.map((part) => <button key={part.id} aria-pressed={selected === part.id} className={btn} onClick={() => setSelected(part.id)}>{part.name}</button>)}
+              </div>
+              {selected && <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={`Move ${parts.find((p) => p.id === selected)?.name || "part"}`}>
+                {([["Left", -10, 0], ["Right", 10, 0], ["Up", 0, -10], ["Down", 0, 10]] as const).map(([name, dx, dy]) => <button key={name} className={btn} onClick={() => { const pos = offsets.current.get(selected) || { x: 0, y: 0 }; movePart(selected, pos.x + dx, pos.y + dy); }}>Move {name.toLowerCase()}</button>)}
+                <button className={btn} onClick={restoreParts}>Put parts back</button>
+              </div>}
+            </div>
+          ) : code.includes('data-source="wikimedia-heart"') ? (
+            <div className="border-t border-ink/15 p-4">
+              <h3 className="font-semibold">Explore the heart</h3>
+              <p className="mt-1 text-sm text-pencil">Choose a part to learn what it does. Parts of this illustration cannot yet be moved separately.</p>
+              <div className="mt-3 flex flex-wrap gap-2" aria-label="Heart structures">
+                {HEART_PARTS.map((part) => <button key={part.name} className={btn} aria-pressed={heartPart === part.name} onClick={() => setHeartPart(part.name)}>{part.name}</button>)}
+              </div>
+              {heartPart && <p className="mt-3 text-sm" aria-live="polite"><strong>{heartPart}:</strong> {HEART_PARTS.find((part) => part.name === heartPart)?.description}</p>}
+              <p className="mt-3 text-sm text-pencil">Descriptions checked against <a className="underline" href={HEART_SOURCE} target="_blank" rel="noreferrer">OpenStax heart anatomy</a>. The illustration has not been independently reviewed by an anatomy expert.</p>
+            </div>
+          ) : <p className="border-t border-ink/15 px-4 py-3 text-sm text-pencil">This illustration does not have separately identified parts to move.</p>}
         </div>
       )}
 
