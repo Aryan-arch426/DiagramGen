@@ -1,11 +1,14 @@
 "use client";
 
+import { isHeartReferenceRequest } from "@/lib/curated";
+
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import Lenis from "lenis";
 import { Moon, PenLine, Sun, TriangleAlert, Upload } from "lucide-react";
 import Loader from "./Loader";
+import Account from "./Account";
 import DiagramView from "./DiagramView";
 import ScienceExplorer from "./ScienceExplorer";
 import { DiagramTypes, Footer, Gallery, HowItWorks } from "./Sections";
@@ -48,7 +51,7 @@ function Words({ text, delay = 0, reduced }: { text: string; delay?: number; red
   );
 }
 
-export default function App() {
+export default function App({ authConfigured }: { authConfigured: boolean }) {
   const [tab, setTab] = useState<"describe" | "csv">("describe");
   const [prompt, setPrompt] = useState("");
   const [tables, setTables] = useState<Table[]>([]);
@@ -64,6 +67,7 @@ export default function App() {
   const pointer = useRef({ x: 0, y: 0 });
   const last = useRef<{ prompt: string; schema?: string; tables: Table[] } | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  const activeRequest = useRef<AbortController | null>(null);
   const reqId = useRef(0); // each request gets a number; an answer that is no longer the latest is dropped
   const heroRef = useRef<HTMLElement>(null);
   const [heroOn, setHeroOn] = useState(true);
@@ -99,6 +103,9 @@ export default function App() {
 
   const run = useCallback(async (p: string, schema?: string, t: Table[] = []) => {
     last.current = { prompt: p, schema, tables: t };
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
     const id = ++reqId.current;
     setTopology(hash(p) % 4);
     setStatus("thinking");
@@ -107,7 +114,7 @@ export default function App() {
     const t0 = Date.now();
     requestAnimationFrame(() => document.getElementById("output")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     try {
-      let { code, demo } = await requestDiagram({ prompt: p, schema });
+      let { code, demo } = await requestDiagram({ prompt: p, schema }, controller.signal);
       if (id !== reqId.current) return;
       let svg = "";
       let repairs = 0;
@@ -119,8 +126,9 @@ export default function App() {
           const issues = code.trimStart().startsWith("<svg") ? layoutProblems(svg) : [];
           if (!best || issues.length < best.n) best = { code, svg, n: issues.length };
           if (!issues.length || repairs >= 2) break;
-          throw new Error(`The drawing has layout problems: ${issues.join("; ")}. Redraw the whole SVG and fix every one: give each part its own clear space, enlarge small parts, keep labels from overlapping.`);
+          throw new Error(`The drawing has layout problems: ${issues.join("; ")}. Redraw the whole SVG and fix every one: enlarge small parts and prevent labels from overlapping while preserving scientifically necessary overlaps and connections.`);
         } catch (e) {
+          if (controller.signal.aborted) return;
           if (repairs >= 2) {
             if (best) break; // later attempts only broke things: keep the best drawing we had
             throw new Error("The diagram still had a syntax error after 2 automatic fixes. Try rewording your description.");
@@ -128,7 +136,7 @@ export default function App() {
           repairs++;
           setAttempt(repairs);
           setStatus("repairing");
-          const fixed = await requestDiagram({ prompt: p, schema, previousCode: code, error: e instanceof Error ? e.message : String(e) });
+          const fixed = await requestDiagram({ prompt: p, schema, previousCode: code, error: e instanceof Error ? e.message : String(e) }, controller.signal);
           if (id !== reqId.current) return;
           code = fixed.code;
         }
@@ -155,6 +163,7 @@ export default function App() {
   }, []);
 
   const openGallery = async (id: string) => {
+    activeRequest.current?.abort();
     ++reqId.current; // drop any model answer still in flight
     const g = GALLERY.find((x) => x.id === id);
     if (!g) return;
@@ -179,8 +188,17 @@ export default function App() {
   };
 
   const submit = () => {
+    if (status === "thinking" || status === "repairing") return;
     const note = prompt.trim();
-    if (tab === "describe") { if (note) run(note); return; }
+    if (tab === "describe") {
+      // Exact topic searches open the sourced illustration; more specific prompts still use generation.
+      if (isHeartReferenceRequest(note)) void openGallery("heart");
+      else if (/^(?:a )?(?:water molecule|h2o)(?: diagram)?[.!?]?$/i.test(note)) void openGallery("water");
+      else if (/^(?:a )?(?:simple (?:electric )?circuit)(?: diagram)?[.!?]?$/i.test(note)) void openGallery("simple-circuit");
+      else if (/^(?:the )?(?:layers of (?:the )?earth|earth layers)(?: diagram)?[.!?]?$/i.test(note)) void openGallery("earth-layers");
+      else if (note) void run(note);
+      return;
+    }
     if (!tables.length) { setCsvErr("Choose at least one CSV file first."); return; }
     run(`Draw a data model for these tables.${note ? ` Note from the user: ${note}` : ""}`, schemaText(tables), tables);
   };
@@ -224,6 +242,7 @@ export default function App() {
             <a href="#science" className="hover:text-blue">Explore science</a>
             <a href="#how" className="hover:text-blue max-sm:hidden">How it works</a>
             <a href="#types" className="hover:text-blue max-sm:hidden">Diagram types</a>
+            <Account configured={authConfigured} />
             <button
               onClick={toggleDark}
               aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
@@ -242,7 +261,6 @@ export default function App() {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/75">
             Plain English or CSV files in. A flowchart, a data model or a labeled drawing of a cell out, ready to edit and export.
           </p>
-
           <div className="hard mt-10 w-full max-w-2xl rounded-2xl border border-ink bg-paper/95 p-4 backdrop-blur-sm">
             <div role="tablist" className="mb-3 flex gap-1">
               {([["describe", "Describe"], ["csv", "From CSV"]] as const).map(([id, label]) => (
@@ -319,7 +337,7 @@ export default function App() {
         <section id="output" className="mx-auto max-w-6xl scroll-mt-6 px-6 py-20">
           <h2 className="mb-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">Your diagram</h2>
           <div className="hard overflow-hidden rounded-2xl border border-ink bg-paper">
-            {busy && <Loader key="loader" repairing={status === "repairing"} attempt={attempt} />}
+            {busy && <><Loader key="loader" repairing={status === "repairing"} attempt={attempt} /><div className="pb-5 text-center"><button className="rounded-lg border border-ink px-4 py-2 text-sm" onClick={() => { activeRequest.current?.abort(); ++reqId.current; setStatus(result ? "done" : "idle"); }}>Cancel generation</button></div></>}
             {status === "error" && (
               <div role="alert" className="flex min-h-[320px] flex-col items-center justify-center gap-4 px-6 py-12 text-center">
                 <TriangleAlert size={32} className="text-redline" aria-hidden />
