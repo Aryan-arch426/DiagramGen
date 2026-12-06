@@ -51,7 +51,7 @@ function Words({ text, delay = 0, reduced }: { text: string; delay?: number; red
   );
 }
 
-export default function App({ authConfigured }: { authConfigured: boolean }) {
+export default function App({ authConfigured, googleEnabled, emailEnabled }: { authConfigured: boolean; googleEnabled: boolean; emailEnabled: boolean }) {
   const [tab, setTab] = useState<"describe" | "csv">("describe");
   const [prompt, setPrompt] = useState("");
   const [tables, setTables] = useState<Table[]>([]);
@@ -242,7 +242,7 @@ export default function App({ authConfigured }: { authConfigured: boolean }) {
             <a href="#science" className="hover:text-blue">Explore science</a>
             <a href="#how" className="hover:text-blue max-sm:hidden">How it works</a>
             <a href="#types" className="hover:text-blue max-sm:hidden">Diagram types</a>
-            <Account configured={authConfigured} />
+            <Account configured={authConfigured} googleEnabled={googleEnabled} emailEnabled={emailEnabled} />
             <button
               onClick={toggleDark}
               aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}

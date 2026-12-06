@@ -1,4 +1,4 @@
-import { isAuthConfigured } from "@/lib/auth-config";
+import { isAuthConfigured, isGoogleConfigured, isEmailConfigured } from "@/lib/auth-config";
 import Link from "next/link";
 import Account from "@/components/Account";
 import styles from "./login.module.css";
@@ -20,7 +20,7 @@ export default function LoginPage() {
               <p className={styles.eyebrow}>YOUR LEARNING SPACE <span>✳</span></p>
               <h1>Welcome back<span className={styles.period}>.</span></h1>
               <p className={styles.intro}>Sign in to continue exploring your ideas, one diagram at a time.</p>
-              <div className={styles.account}><Account configured={configured} page /></div>
+              <div className={styles.account}><Account configured={configured} googleEnabled={isGoogleConfigured(process.env)} emailEnabled={isEmailConfigured(process.env)} page /></div>
               <div className={styles.divider}><span>or</span></div>
               <Link href="/" className={styles.guest}>Continue as a guest <span aria-hidden="true">↗</span></Link>
               <p className={styles.note}>Your diagrams are not saved to an account yet.</p>
