@@ -424,8 +424,47 @@ Copyright © 2026 Aryan Bundela and Nikhil Chandwani.
 
 The Explore science section contains original simplified 2D schematics for animal cells, simple circuits, atomic structure and Earth layers. Select parts from the diagram or the parts list, isolate a part, hide labels, zoom, and export SVG or PNG. The diagrams are conceptual and are not expert reviewed or drawn to scale. The existing prompt and CSV workspace supports custom requests. Generated diagrams require scientific review and do not have automatic part segmentation.
 
-The Earth layers topic includes an original schematic 3D cutaway using Three.js. Drag to rotate, scroll or pinch to zoom, select or hide layers, isolate a selection, or restore the model. Other topics show an unavailable message in 3D. Rendering requires WebGL. No 3D human anatomy model or raster-image segmentation is included. The heart showcase is an adapted illustration by ZooFari and Rehua from Wikimedia Commons, licensed CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:Heart_diagram_(en).svg; https://creativecommons.org/licenses/by-sa/3.0/). Its labels can be toggled or edited in source; independent heart-part isolation is not implemented. Existing checks do not establish anatomical accuracy.
+The Earth layers topic includes an original schematic 3D cutaway using Three.js. Drag to rotate, scroll or pinch to zoom, select or hide layers, isolate a selection, or restore the model. Other topics show an unavailable message in 3D. Rendering requires WebGL. Raster-image segmentation is not included. The heart showcase is an adapted illustration by ZooFari and Rehua from Wikimedia Commons, licensed CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:Heart_diagram_(en).svg; https://creativecommons.org/licenses/by-sa/3.0/). Its labels can be toggled or edited in source; independent heart-part isolation is not implemented. Existing checks do not establish anatomical accuracy.
 
 The topic records in `lib/science.ts` include subject, suggested grade range, objective, part explanations and links to educational sources. Curriculum mapping, comprehensive syllabus coverage, localization, and independently reviewed content remain future work.
 
 To run on another device on the same trusted Wi-Fi, run `npm run dev -- --hostname 0.0.0.0` and open `http://<computer-ip>:3000` on the phone. Network firewalls may need to allow the connection. API keys stay in `.env.local`, never in `.env.example`.
+
+## Interactive diagram examples
+
+In the existing result viewer, explicitly tagged SVG parts can be dragged, moved using buttons, and restored. SVG and PNG exports preserve their moved positions. The assembled labels and connectors are hidden after movement until the parts are restored. Tagged shapes may still be incomplete or scientifically inaccurate; this is not automatic image segmentation.
+
+Exact searches for “human heart”, “water molecule”, “simple circuit”, and “layers of Earth” open the corresponding showcase example. The water molecule is an original, not-to-scale schematic of the composition and bonds in [PubChem CID 962](https://pubchem.ncbi.nlm.nih.gov/compound/962). The circuit and Earth examples are original schematics informed by OpenStax and NASA respectively; they are not imported datasets and are not expert reviewed.
+
+The heart's **3D heart** tab uses the BodyParts3D 4.0 subset prepared by OrganUI, bundled locally in `public/models/bodyparts3d`. Credit: BodyParts3D, © The Database Center for Life Science, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the bundled attribution and manifest, the [original model](https://github.com/organui/heart-3d), and the [dataset license](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html). The model was checked against the published SHA-256. Its eleven named groups can be selected, moved with buttons, hidden, isolated and restored. Ventricular cavity surfaces represent spaces rather than muscles; ventricular walls are combined, and valves and several vessels are missing. OrganUI reports that expert anatomy review is pending. It is a reference model, not a segmentation of the detailed 2D heart. WebGL is required.
+
+Z-Anatomy and additional datasets for biology, physics, chemistry, and Earth science have not yet been integrated. The full Z-Anatomy archive requires conversion and individual asset/license checks. The existing 2D heart cutaway remains a separately attributed illustration and its parts cannot be moved independently.
+
+The heart showcase opens a WebP conversion of the “Internal Structures of the Heart” illustration, Figure 19.9 from OpenStax *Anatomy and Physiology* (first edition), copyright Rice University, OpenStax, CC BY 4.0: https://openstax.org/books/anatomy-and-physiology/pages/19-1-heart-anatomy. The illustration content is unchanged. The textbook image is a single raster image and is not separable. It provides zoom and source-checked descriptions; the separately sourced 3D model provides movement for its available structures. The textbook image and the 3D model are different representations.
+
+## Security and performance notes
+
+DiagramGen is public; optional Google sign-in does not restrict diagram generation or provide server-side account storage. Provider keys stay on the server. The generation API rejects cross-site browser requests and limits request bodies to 64 KiB. This does not authenticate direct API clients: configure access controls and a shared rate limiter at the hosting layer before exposing paid quotas. The current in-memory daily and IP limits are per instance, and forwarded IP headers are only trustworthy behind a correctly configured proxy. Origin checking requires the externally visible scheme and host to match the request URL passed to Next.js; verify reverse-proxy configuration.
+
+The heart textbook illustration is converted from a 777,730-byte JPEG to a 180,990-byte WebP at the same dimensions, a 76.7% reduction. Local production-server requests on the development machine were 19–35 ms for the original and 11–19 ms for WebP over three requests each; these small samples are not representative network benchmarks. Generation can be cancelled; cancellation is best effort and depends on the hosting platform propagating the client disconnect. No generation-speed improvement is claimed.
+
+CI runs for pull requests to any branch as well as pushes to main. It runs the test suite and production build.
+
+## Optional Google sign-in
+
+Students can browse and generate diagrams as guests. Google sign-in identifies the browser session; diagrams and user accounts are not stored by this application, and sign-in does not restrict the generation endpoint. Sign-out removes the current browser session; server-side revocation is unavailable with JWT sessions.
+
+1. In Google Cloud, configure the OAuth consent screen and create a Web application OAuth client. Add `http://localhost:3191/api/auth/callback/google` as an authorized redirect URI for this local server. Use the actual local port, and add your HTTPS production callback URL separately.
+2. Add `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` to `.env.local`. The Gemini API key is not an OAuth client credential.
+3. Generate a random 32-byte secret with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` and add it as `AUTH_SECRET` in `.env.local`. Use a stable private secret in production and configure the same variables on the host.
+4. Set `AUTH_URL=http://localhost:3191` locally (or your canonical HTTPS origin in production). The URL and Google callback must match the actual site. Restart the server. Sign-in remains unavailable if configuration is missing; the app remains usable as a guest.
+
+See the [Auth.js Google provider setup](https://authjs.dev/getting-started/providers/google). Never commit credentials.
+
+## Optional email and password accounts
+
+Create a Supabase project, enable email/password authentication and **Confirm email**, and configure its site URL to the application's `AUTH_URL`. Add `http://localhost:3191/login` and `http://localhost:3191/reset-password` to the allowed redirect URLs for local testing; add corresponding HTTPS URLs for production. Supabase's default email service has restrictions; configure an appropriate SMTP provider for real users.
+
+Set `SUPABASE_URL` and the project's public publishable/anon key as `SUPABASE_ANON_KEY` in `.env.local` and on the host. Never use a Supabase secret or service-role key. Keep `AUTH_SECRET` and `AUTH_URL` configured even if Google sign-in is disabled, then restart. The public Supabase URL and anon key are made available to the reset page; Supabase Row Level Security must be configured for any database data.
+
+Accounts and password verification are handled by Supabase. Auth.js issues its own encrypted JWT session after Supabase validates the password and confirmed email. Google and email accounts are independent; they are not automatically linked. Diagram generation remains available to guests and diagrams are not saved. The per-instance account endpoint limiter is not distributed; configure shared rate limiting and bot protection for production. Password change or account disablement in Supabase does not automatically revoke an existing Auth.js JWT session. Registration, confirmation email, recovery and login require a configured Supabase project and have not been verified end-to-end without one.
