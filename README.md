@@ -426,6 +426,8 @@ The Explore science section contains original simplified 2D schematics for anima
 
 The Earth layers topic includes an original schematic 3D cutaway using Three.js. Drag to rotate, scroll or pinch to zoom, select or hide layers, isolate a selection, or restore the model. Other topics show an unavailable message in 3D. Rendering requires WebGL. Raster-image segmentation is not included. The heart showcase is an adapted illustration by ZooFari and Rehua from Wikimedia Commons, licensed CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:Heart_diagram_(en).svg; https://creativecommons.org/licenses/by-sa/3.0/). Its labels can be toggled or edited in source; independent heart-part isolation is not implemented. Existing checks do not establish anatomical accuracy.
 
+**Wikimedia heart asset license:** The adapted heart SVG is separately licensed under CC BY-SA 3.0; the repository's ISC license does not replace that license. The illustration was adapted for label controls. When sharing the illustration or an adaptation, retain attribution to ZooFari and Rehua, link to the source and license, indicate changes, and distribute adaptations of the illustration under the same CC BY-SA license. See the license for its complete terms.
+
 The topic records in `lib/science.ts` include subject, suggested grade range, objective, part explanations and links to educational sources. Curriculum mapping, comprehensive syllabus coverage, localization, and independently reviewed content remain future work.
 
 To run on another device on the same trusted Wi-Fi, run `npm run dev -- --hostname 0.0.0.0` and open `http://<computer-ip>:3000` on the phone. Network firewalls may need to allow the connection. API keys stay in `.env.local`, never in `.env.example`.
