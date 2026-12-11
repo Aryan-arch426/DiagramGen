@@ -460,11 +460,3 @@ Students can browse and generate diagrams as guests. Google sign-in identifies t
 4. Set `AUTH_URL=http://localhost:3191` locally (or your canonical HTTPS origin in production). The URL and Google callback must match the actual site. Restart the server. Sign-in remains unavailable if configuration is missing; the app remains usable as a guest.
 
 See the [Auth.js Google provider setup](https://authjs.dev/getting-started/providers/google). Never commit credentials.
-
-## Optional email and password accounts
-
-Create a Supabase project, enable email/password authentication and **Confirm email**, and configure its site URL to the application's `AUTH_URL`. Add `http://localhost:3191/login` and `http://localhost:3191/reset-password` to the allowed redirect URLs for local testing; add corresponding HTTPS URLs for production. Supabase's default email service has restrictions; configure an appropriate SMTP provider for real users.
-
-Set `SUPABASE_URL` and the project's public publishable/anon key as `SUPABASE_ANON_KEY` in `.env.local` and on the host. Never use a Supabase secret or service-role key. Keep `AUTH_SECRET` and `AUTH_URL` configured even if Google sign-in is disabled, then restart. The public Supabase URL and anon key are made available to the reset page; Supabase Row Level Security must be configured for any database data.
-
-Accounts and password verification are handled by Supabase. Auth.js issues its own encrypted JWT session after Supabase validates the password and confirmed email. Google and email accounts are independent; they are not automatically linked. Diagram generation remains available to guests and diagrams are not saved. The per-instance account endpoint limiter is not distributed; configure shared rate limiting and bot protection for production. Password change or account disablement in Supabase does not automatically revoke an existing Auth.js JWT session. Registration, confirmation email, recovery and login require a configured Supabase project and have not been verified end-to-end without one.
