@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "AI-assisted diagramming workspace that turns natural-language prompts and CSV schemas into editable Mermaid diagrams and SVG illustrations.",
   "scripts": {
-    "test": "node --test lib/csv.test.ts lib/science.test.ts lib/science-geometry.test.ts lib/learning.test.ts lib/curated.test.ts lib/request-security.test.ts lib/auth-config.test.ts",
+    "test": "node --test lib/csv.test.ts lib/science.test.ts lib/science-geometry.test.ts lib/learning.test.ts lib/curated.test.ts lib/request-security.test.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start"
@@ -31,7 +31,6 @@
     "mermaid": "^12.4.1",
     "motion": "^14.14.0",
     "next": "^16.4.6",
-    "next-auth": "^5.0.0-beta.32",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"
