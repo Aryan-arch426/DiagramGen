@@ -446,8 +446,19 @@ The heart showcase opens a WebP conversion of the “Internal Structures of the 
 
 ## Security and performance notes
 
-DiagramGen is intentionally public and does not provide user accounts or authorization. Provider keys stay on the server. The generation API rejects cross-site browser requests and limits request bodies to 64 KiB. This does not authenticate direct API clients: configure access controls and a shared rate limiter at the hosting layer before exposing paid quotas. The current in-memory daily and IP limits are per instance, and forwarded IP headers are only trustworthy behind a correctly configured proxy. Origin checking requires the externally visible scheme and host to match the request URL passed to Next.js; verify reverse-proxy configuration.
+DiagramGen is public; optional Google sign-in does not restrict diagram generation or provide server-side account storage. Provider keys stay on the server. The generation API rejects cross-site browser requests and limits request bodies to 64 KiB. This does not authenticate direct API clients: configure access controls and a shared rate limiter at the hosting layer before exposing paid quotas. The current in-memory daily and IP limits are per instance, and forwarded IP headers are only trustworthy behind a correctly configured proxy. Origin checking requires the externally visible scheme and host to match the request URL passed to Next.js; verify reverse-proxy configuration.
 
 The heart textbook illustration is converted from a 777,730-byte JPEG to a 180,990-byte WebP at the same dimensions, a 76.7% reduction. Local production-server requests on the development machine were 19–35 ms for the original and 11–19 ms for WebP over three requests each; these small samples are not representative network benchmarks. Generation can be cancelled; cancellation is best effort and depends on the hosting platform propagating the client disconnect. No generation-speed improvement is claimed.
 
 CI runs for pull requests to any branch as well as pushes to main. It runs the test suite and production build.
+
+## Optional Google sign-in
+
+Students can browse and generate diagrams as guests. Google sign-in identifies the browser session; diagrams and user accounts are not stored by this application, and sign-in does not restrict the generation endpoint. Sign-out removes the current browser session; server-side revocation is unavailable with JWT sessions.
+
+1. In Google Cloud, configure the OAuth consent screen and create a Web application OAuth client. Add `http://localhost:3191/api/auth/callback/google` as an authorized redirect URI for this local server. Use the actual local port, and add your HTTPS production callback URL separately.
+2. Add `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` to `.env.local`. The Gemini API key is not an OAuth client credential.
+3. Generate a random 32-byte secret with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` and add it as `AUTH_SECRET` in `.env.local`. Use a stable private secret in production and configure the same variables on the host.
+4. Set `AUTH_URL=http://localhost:3191` locally (or your canonical HTTPS origin in production). The URL and Google callback must match the actual site. Restart the server. Sign-in remains unavailable if configuration is missing; the app remains usable as a guest.
+
+See the [Auth.js Google provider setup](https://authjs.dev/getting-started/providers/google). Never commit credentials.
