@@ -371,11 +371,12 @@ export async function requestDiagram(body: {
   schema?: string;
   previousCode?: string;
   error?: string;
-}): Promise<{ code: string; demo?: boolean }> {
+}, signal?: AbortSignal): Promise<{ code: string; demo?: boolean }> {
   const res = await fetch("/api/generate", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error ?? "Something went wrong. Try again.");

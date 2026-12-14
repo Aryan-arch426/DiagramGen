@@ -1,4 +1,5 @@
 import heartIllustration from "./heart-illustration.json";
+import { ringPath } from "./science-geometry";
 
 export type GalleryItem = { id: string; title: string; note: string; code: string };
 
@@ -142,6 +143,51 @@ export const GALLERY: GalleryItem[] = [
     title: "Human heart",
     note: "Detailed cutaway with chambers, valves and vessels",
     code: heartIllustration,
+  },
+  {
+    id: "simple-circuit",
+    title: "Simple electric circuit",
+    note: "Move the battery, wire and resistor",
+    code: `<svg data-source="openstax-circuit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540">
+<text x="400" y="45" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="bold" fill="#172340">Simple electric circuit</text>
+<g data-part="wire"><path d="M 240 260 V 185 H 560 V 400 H 240 V 320" fill="none" stroke="#32455e" stroke-width="9"/></g>
+<g data-part="battery"><rect x="212" y="258" width="56" height="64" fill="#edf1f5"/><path d="M 205 276 H 275 M 220 302 H 260" stroke="#172340" stroke-width="6"/><text x="205" y="267" font-family="sans-serif" font-size="16" fill="#172340">+</text></g>
+<g data-part="resistor"><rect x="345" y="165" width="110" height="40" rx="4" fill="#f3c769" stroke="#172340" stroke-width="3"/><path d="M 375 165 V 205 M 405 165 V 205 M 435 165 V 205" stroke="#9b6125" stroke-width="5"/></g>
+<g id="dg-labels" font-family="sans-serif" font-size="17" fill="#172340"><text data-for="battery" x="160" y="300" text-anchor="end">Battery</text><text data-for="resistor" x="400" y="110" text-anchor="middle">Resistor</text><text data-for="wire" x="650" y="360">Wire</text></g>
+<text x="400" y="500" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#172340">Original schematic · science reference: OpenStax College Physics 2e, 20.2</text></svg>`,
+  },
+  {
+    id: "earth-layers",
+    title: "Layers of Earth",
+    note: "Move the crust, mantle and core",
+    code: `<svg data-source="nasa-earth" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540">
+<text x="400" y="42" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="bold" fill="#172340">Layers of Earth</text>
+<text x="400" y="70" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#172340">Schematic · layer thicknesses not to scale</text>
+<path data-part="crust" d="${ringPath(400,270,175,175,160,160)}" fill-rule="evenodd" fill="#77a786" stroke="#172340" stroke-width="2"/>
+<path data-part="mantle" d="${ringPath(400,270,160,160,100,100)}" fill-rule="evenodd" fill="#e7a45c" stroke="#172340" stroke-width="2"/>
+<path data-part="outer-core" d="${ringPath(400,270,100,100,48,48)}" fill-rule="evenodd" fill="#dc7051" stroke="#172340" stroke-width="2"/>
+<circle data-part="inner-core" cx="400" cy="270" r="48" fill="#f2cc70" stroke="#172340" stroke-width="2"/>
+<g id="dg-labels" font-family="sans-serif" font-size="17" fill="#172340"><text data-for="crust" x="145" y="155">Crust</text><text data-for="mantle" x="115" y="290">Mantle</text><text data-for="outer-core" x="615" y="210">Outer core</text><text data-for="inner-core" x="615" y="320">Inner core</text></g>
+<text x="400" y="510" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#172340">Original schematic · science reference: NASA Earth Facts</text></svg>`,
+  },
+  {
+    id: "water",
+    title: "Water molecule",
+    note: "PubChem molecular structure with movable atoms",
+    code: `<svg data-source="pubchem-water" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540">
+<text x="400" y="52" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="bold" fill="#172340">Water molecule (H₂O)</text>
+<text x="400" y="82" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#172340">Schematic based on PubChem CID 962 · not to scale</text>
+<g id="dg-labels" font-family="sans-serif" font-size="17" fill="#172340">
+<path d="M 400 240 L 270 340 M 400 240 L 530 340" stroke="#697a92" stroke-width="16" stroke-linecap="round"/>
+<text data-for="oxygen" x="400" y="135" text-anchor="middle">Oxygen atom</text>
+<text data-for="hydrogen-1" x="155" y="410" text-anchor="middle">Hydrogen atom</text>
+<text data-for="hydrogen-2" x="645" y="410" text-anchor="middle">Hydrogen atom</text>
+</g>
+<g data-part="oxygen"><circle cx="400" cy="240" r="68" fill="#e77770" stroke="#172340" stroke-width="3"/><text x="400" y="250" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="bold" fill="#172340">O</text></g>
+<g data-part="hydrogen-1"><circle cx="270" cy="340" r="40" fill="#e6eff9" stroke="#172340" stroke-width="3"/><text x="270" y="350" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="bold" fill="#172340">H</text></g>
+<g data-part="hydrogen-2"><circle cx="530" cy="340" r="40" fill="#e6eff9" stroke="#172340" stroke-width="3"/><text x="530" y="350" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="bold" fill="#172340">H</text></g>
+<text x="400" y="500" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#172340">Structure source: PubChem CID 962 · pubchem.ncbi.nlm.nih.gov/compound/962</text>
+</svg>`,
   },
   {
     id: "plant",
